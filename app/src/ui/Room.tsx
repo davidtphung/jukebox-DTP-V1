@@ -7,7 +7,7 @@ import { library, Session } from '../session.ts';
 import { useStore } from '../store.ts';
 import { AddSheet, Composer, Reading, settle, type Added } from './AddSongs.tsx';
 import { attempt, count, say, Sheet, State, ThemeButton, toast } from './bits.tsx';
-import { hostOf, navigate, ordinal, useMe, useRoom, useRoomState } from './hooks.ts';
+import { cap, hostOf, navigate, ordinal, useMe, useRoom, useRoomState } from './hooks.ts';
 import { Icon } from './icons.tsx';
 import { IPod } from './IPod.tsx';
 import { Join } from './Join.tsx';
@@ -50,7 +50,7 @@ function Notices({ s }: { s: Session }) {
     {player && work.toHear > 0 && <div className="notice"><Icon name="audio-lines" /><span className="grow">Listening to song {Math.min(work.heard + 1, work.toHear)} of {work.toHear} for tempo and key. You can play now, blends get better as this finishes.</span></div>}
     {player && locked > 0 && <div className="notice"><Icon name="folder-open" /><span className="grow">Your browser asks each time you come back before it opens your music folder.</span><button className="btn line" onClick={() => void library.unlock().then((ok) => { if (ok) s.hearAgain(); })}>Open folder</button></div>}
     {me.role === 'host' && wait > 0 && <div className="notice"><Icon name="check" /><span className="grow">{count(wait, 'song')} waiting for you to say yes.</span><button className="btn line" onClick={() => navigate(`/r/${s.client.id}/settings`)}>Look</button></div>}
-    {me.role === 'guest' && mine > 0 && <div className="notice"><Icon name="clock" /><span className="grow">Waiting for a yes. {host} looks at songs before they join the queue.</span></div>}
+    {me.role === 'guest' && mine > 0 && <div className="notice"><Icon name="clock" /><span className="grow">Waiting for a yes. {cap(host)} looks at songs before they join the queue.</span></div>}
   </div>;
 }
 
@@ -100,7 +100,7 @@ function Open({ s, page, config }: { s: Session; page: string; config: Config | 
     {ipod ? null : <Side s={s} page={page} />}
     <main id="main" className={ipod ? '' : 'panel'} tabIndex={-1}>
       {ipod ? <h1 className="sr">{st.name}, iPod view</h1> : <div className="top">{page && <button className="icon-btn phone-only" aria-label="Back to the room" onClick={() => navigate(base)}><Icon name="chevron-left" /></button>}
-        <div className="two grow row" style={{ gap: '0 12px' }}><h1 className="clip">{title}</h1>{!page && <span className="quiet small clip">{count(here, 'person', 'people')}, {host ? "you're hosting" : `${hostOf(st)} is hosting`}</span>}</div>
+        <div className="two grow row" style={{ gap: '0 12px' }}><h1 className="clip">{title}</h1>{!page && <span className="quiet small clip">{count(here, 'person', 'people')}, {host ? "you're hosting" : hostOf(st) === 'the host' ? 'you\'re a guest' : `${hostOf(st)} is hosting`}</span>}</div>
         <ThemeButton /><button className="btn line chip wide-only" onClick={() => open('invite')}><Icon name="user-plus" size={17} />Invite</button><button className="icon-btn phone-only" aria-label="People and pages" onClick={() => open('people')}><Icon name="users" /></button></div>}
       {/* YouTube's player has to stay on screen, in one piece, for as long as it plays. So it lives above every page. */}
       <div className="stage" ref={s.setStage} hidden={!video} />

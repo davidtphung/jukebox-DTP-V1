@@ -31,7 +31,7 @@ export function Render({ s }: { s: Session | null }) {
   const source = s?.local ?? (alone ??= new LocalSource(library)), room = useStoreMaybe(s), list = useStore(jobs, (v) => v.list);
   const [own, setOwn] = useState<Track[]>([]), [key, setKey] = useState(''), [from, setFrom] = useState(0), [seconds, setSeconds] = useState(8), [style, setStyle] = useState(0);
   useEffect(() => { void library.demoTracks().then((d) => setOwn([...library.list, ...d])); }, []);
-  const songs = [...new Map([...room, ...own].map((t) => [t.key, t])).values()], track = songs.find((t) => t.key === key) ?? songs[0];
+  const songs = [...new Map([...own, ...room].map((t) => [t.key, t])).values()], track = songs.find((t) => t.key === key) ?? songs[0];
   useEffect(() => { if (track) setFrom(Math.max(PROMPT_SECONDS, Math.round(track.duration * 0.6))); }, [track?.key]);
   if (!track) return null;
   const st = STYLES[style]!, wrong = problem({ from, seconds, duration: track.duration }), order = { title: track.title, from, seconds, genre: st.genre, artist: st.artist };

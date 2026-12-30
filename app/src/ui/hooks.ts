@@ -11,7 +11,8 @@ export const useRoom = <S,>(s: Session, pick: (v: RoomView) => S) => useStore(s.
 /** The room itself. Only used below the point where it has arrived. */
 export const useRoomState = (s: Session): RoomState => useRoom(s, (v) => v.state)!;
 export const useMe = (s: Session): Member => { const you = useRoom(s, (v) => v.you), st = useRoomState(s); return st.members[you] ?? { id: you, name: '', role: 'guest', online: true, verified: false }; };
-export const hostOf = (s: RoomState) => Object.values(s.members).find((m) => m.role === 'host')?.name ?? 'the host';
+export const hostOf = (s: RoomState) => Object.values(s.members).find((m) => m.role === 'host')?.name.replace(/^Host$/, 'the host') ?? 'the host';
+export const cap = (t: string) => t[0]!.toUpperCase() + t.slice(1);
 
 export interface Line { item: QueueItem; into: Transition | null; from: QueueItem | null }
 export function useQueue(s: Session): Line[] {

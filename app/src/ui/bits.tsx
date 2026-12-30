@@ -12,7 +12,7 @@ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // ------------------------------------------------------------- messages
 
-interface Toast { id: number; text: string; act?: { label: string; run(): void } }
+interface Toast { id: number; text: string; keyed: boolean; act?: { label: string; run(): void } }
 const toasts = new Store<{ list: Toast[]; said: string }>({ list: [], said: '' });
 let lastToast = 0, saying: ReturnType<typeof setTimeout> | undefined, pending: string[] = [];
 
@@ -21,7 +21,10 @@ export function say(text: string) {
   pending.push(text);
   saying ??= setTimeout(() => { saying = undefined; toasts.set({ said: pending.length > 3 ? `${pending.slice(-1)[0]} And ${pending.length - 1} more changes.` : pending.join(' ') }); pending = []; }, 2000);
 }
-export function toast(text: string, act?: Toast['act']) { const id = ++lastToast; toasts.set({ list: [...toasts.value.list.slice(-2), { id, text, act }] }); }
+export function toast(text: string, act?: Toast['act']) { const id = ++lastToast; toasts.set({ list: [...toasts.value.list.slice(-2), { id, text, act, keyed: keyed && !document.querySelector('dialog[open]') }] }); }
+/** Whether the last thing someone used was the keyboard. */
+let keyed = false;
+addEventListener('keydown', () => { keyed = true; }, true); addEventListener('pointerdown', () => { keyed = false; }, true);
 /** Runs something that can be refused, and says why if it is. */
 export async function attempt(p: Promise<string | undefined | void>, done?: string) {
   try { const note = await p; if (note || done) toast(note || done!); return true; } catch (e) { toast((e as Error).message); return false; }
@@ -29,9 +32,9 @@ export async function attempt(p: Promise<string | undefined | void>, done?: stri
 
 function ToastRow({ t }: { t: Toast }) {
   const close = () => toasts.set({ list: toasts.value.list.filter((x) => x.id !== t.id) });
-  const [held, hold] = useState(false), button = useRef<HTMLButtonElement>(null), back = useRef(document.activeElement);
+  const [held, hold] = useState(false), button = useRef<HTMLButtonElement>(null);
   // Whoever just deleted something gets the way back under their fingers.
-  useEffect(() => { if (t.act && back.current?.closest?.('[data-undo-focus]')) button.current?.focus(); }, []);
+  useEffect(() => { if (t.act && t.keyed) button.current?.focus(); }, []);
   useEffect(() => { if (held) return; const h = setTimeout(close, t.act ? 8000 : 5000); return () => clearTimeout(h); }, [held]);
   return <div className={`toast ${t.act ? '' : 'plain'}`} onPointerEnter={() => hold(true)} onPointerLeave={() => hold(false)} onFocus={() => hold(true)} onBlur={() => hold(false)}>
     <span>{t.text}</span>{t.act && <button ref={button} className="btn" onClick={() => { t.act!.run(); close(); }}>{t.act.label}</button>}
@@ -121,7 +124,7 @@ export function MenuButton({ label, items, tabIndex }: { label: string; items: C
     <button ref={button} className="icon-btn" aria-label={label} aria-haspopup="menu" aria-expanded={!!at} tabIndex={tabIndex} onClick={() => { const r = button.current!.getBoundingClientRect(); open(at ? null : { x: r.right, y: r.bottom + 4 }); }}><Icon name="ellipsis" /></button>
     {at && <div ref={menu} className="menu" role="menu" aria-label={label} onKeyDown={keys}>
       {items.map((c) => c.href ? <a key={c.label} role="menuitem" tabIndex={-1} href={c.href} target="_blank" rel="noreferrer" onClick={() => close()}><Icon name={c.icon} />{c.label}</a>
-        : <button key={c.label} role="menuitem" tabIndex={-1} data-undo-focus={c.bad || undefined} className={c.bad ? 'bad' : ''} onClick={() => { c.run?.(); close(!c.bad); }}><Icon name={c.icon} />{c.label}</button>)}
+        : <button key={c.label} role="menuitem" tabIndex={-1} className={c.bad ? 'bad' : ''} onClick={() => { c.run?.(); close(!c.bad); }}><Icon name={c.icon} />{c.label}</button>)}
     </div>}
   </>;
 }

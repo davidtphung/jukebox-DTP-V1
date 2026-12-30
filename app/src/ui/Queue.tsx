@@ -5,6 +5,7 @@ import type { Session } from '../session.ts';
 import { Art, attempt, clock, count, facts, MenuButton, say, SOURCE, SourceBadge, spoken, Switch, toast, type Choice } from './bits.tsx';
 import { describe, ordinal, removeSong, useMe, useQueue, useRoomState, type Line } from './hooks.ts';
 import { Icon } from './icons.tsx';
+import { rescale } from '../../shared/retime.ts';
 
 const TAGS = { pending: 'Waiting for a yes', held: 'Held after reports' } as const;
 
@@ -16,10 +17,16 @@ export function choices(s: Session, i: QueueItem, me: { id: string; role: string
     ...(host && i.pin === null ? [{ label: 'Play next', icon: 'list-music', run: () => void attempt(ask.ask({ t: 'playNext', id: i.id }), `${i.track.title} plays next.`) } as Choice] : []),
     ...(host && i.pin !== null ? [{ label: 'Back to its turn', icon: 'undo-2', run: () => void attempt(ask.ask({ t: 'unpin', id: i.id })) } as Choice] : []),
     ...(mine && i.pin === null ? [{ label: 'Move earlier', icon: 'arrow-up', run: move(-1) }, { label: 'Move later', icon: 'arrow-down', run: move(1) }] as Choice[] : []),
+    ...(s.client.value.player && i.track.analysis && i.track.analysis.beatConfidence >= 0.35 ? [...(i.track.analysis.bpm <= 105 ? [{ label: 'Double the tempo', icon: 'audio-lines', run: () => retime(s, i, 2) } as Choice] : []), ...(i.track.analysis.bpm >= 110 ? [{ label: 'Halve the tempo', icon: 'audio-lines', run: () => retime(s, i, 0.5) } as Choice] : [])] : []),
     ...(i.track.link ? [{ label: `Open on ${name}`, icon: 'external-link', href: i.track.link } as Choice] : []),
     ...(!mine && !host ? [{ label: 'Report to the host', icon: 'flag', run: () => void attempt(ask.ask({ t: 'report', id: i.id })) } as Choice] : []),
     ...(host || mine ? [{ label: 'Remove', icon: 'trash-2', bad: true, run: () => removeSong(s, i) } as Choice] : []),
   ];
+}
+/** Tempo detection can count at half or double speed. This is the way to tell it. */
+function retime(s: Session, i: QueueItem, by: 2 | 0.5) {
+  const a = rescale(i.track.analysis!, by);
+  void attempt(s.client.ask({ t: 'analysis', key: i.track.key, analysis: a, duration: i.track.duration }), `${i.track.title} now counts at ${Math.round(a.bpm)} BPM.`);
 }
 async function moveSong(s: Session, i: QueueItem, by: 1 | -1) {
   try { await s.client.ask({ t: 'move', id: i.id, by }); } catch (e) { return toast((e as Error).message); }
@@ -48,7 +55,7 @@ export function Queue({ s }: { s: Session }) {
     <div className="queue-head"><h2 id="up-next">Up next</h2>{lines.length > 0 && <span className="quiet small">{count(lines.length, 'song')}{minutes ? `, ${count(minutes, 'minute')}` : ''}</span>}<span className="grow" />
       {me.role === 'host' && <Switch label="Flow mode" on={st.settings.mode === 'flow'} change={(v) => void attempt(s.client.ask({ t: 'settings', patch: { mode: v ? 'flow' : 'fair' } }), v ? 'Flow mode picks the best fit within each person’s turn.' : 'Songs now play in the order people added them, taking turns.')} />}</div>
     {!rows.length && <p className="quiet" style={{ padding: '12px 0' }}>Nothing is waiting. Whatever you add next plays next.</p>}
-    <ul ref={list} data-undo-focus>
+    <ul ref={list}>
       {rows.map(({ item: i, into, from }, n) => {
         const d = into && from ? describe(into, from, i, st.fade) : null, by = st.members[i.by]?.name ?? 'Someone who left', t = i.track, status = i.status === 'queued' ? '' : TAGS[i.status];
         const upload = i.upload && i.by !== me.id ? 'File on its way' : '';

@@ -28,7 +28,7 @@ export function Composer({ add, files, tall, demo, busy }: { add(a: Added): Prom
   const button = <button className="icon-btn solid" aria-label="Add to queue" disabled={busy}><Icon name={busy ? 'loader-circle' : 'arrow-up'} /></button>;
   const mine = <button type="button" className="btn line chip" onClick={files}><Icon name="folder-open" size={17} /><span>My files</span></button>;
   return <form className={`composer ${tall ? 'tall' : ''}`} onSubmit={send}>
-    <input id="link" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="YouTube or Spotify link" placeholder="Paste a YouTube or Spotify link" value={text} onChange={(e) => set(e.target.value)} />
+    <input id="link" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="YouTube or Spotify link" placeholder={tall || innerWidth > 820 ? 'Paste a YouTube or Spotify link' : 'Paste a link'} value={text} onChange={(e) => set(e.target.value)} />
     {tall ? <>{mine}{demo && <button type="button" className="btn line chip" onClick={demo} disabled={busy}><Icon name="disc-3" size={17} /><span>Demo songs</span></button>}<span className="grow" />{button}</> : <>{mine}{button}</>}
   </form>;
 }
