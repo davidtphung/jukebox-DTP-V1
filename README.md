@@ -1,5 +1,7 @@
 **Status:** Archive (code is provided as-is, no updates expected)
 
+> **Looking for the shared jukebox app?** It lives in [`app/`](app/README.md). Everything below is OpenAI's original README.
+
 # Jukebox
 Code for "Jukebox: A Generative Model for Music"
 
