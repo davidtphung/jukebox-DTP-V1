@@ -131,3 +131,11 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+# Jukebox DTP app
+app/node_modules/
+app/dist/
+app/.data/
+app/.env
+app/.env.local
+app/test-results/
+app/playwright-report/
