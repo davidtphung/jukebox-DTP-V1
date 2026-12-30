@@ -50,4 +50,6 @@ export interface Config {
   youtubeKey: boolean;
   spotifyClientId: string;
   googleClientId: string;
+  /** The review copy: no server, everything in one browser. */
+  preview?: boolean;
 }

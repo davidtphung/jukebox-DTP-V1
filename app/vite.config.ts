@@ -4,7 +4,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { createRooms } from './server/app.ts';
 import { env, publicConfig } from './server/env.ts';
-import { headersFor } from './server/headers.ts';
+import { headersFor, page } from './server/headers.ts';
 
 /** Runs the room service inside the dev server, so `npm run dev` is one process on one address. */
 function rooms(): Plugin {
@@ -31,10 +31,18 @@ function rooms(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), rooms()],
+/** The review copy sits on plain file hosting, where the security policy has to travel inside the page. */
+const review = (): Plugin => ({
+  name: 'jukebox-review', apply: 'build',
+  transformIndexHtml: () => [{ tag: 'meta', injectTo: 'head-prepend', attrs: { 'http-equiv': 'Content-Security-Policy', content: page.split('; ').filter((p) => !p.startsWith('frame-ancestors')).join('; ').replace("connect-src 'self'", "connect-src 'self' https://www.youtube.com") } }],
+});
+
+export default defineConfig(({ mode }) => ({
+  // GitHub Pages serves a repository from a folder with its name.
+  base: mode === 'review' ? '/jukebox-DTP-V1/' : '/',
+  plugins: [react(), rooms(), ...(mode === 'review' ? [review()] : [])],
   server: { host: env.host, port: env.port, strictPort: true },
   worker: { format: 'es', rollupOptions: { output: { entryFileNames: 'assets/[name]-[hash].js' } } },
   build: { target: 'es2022', sourcemap: false },
   test: { include: ['tests/unit/**/*.test.ts'] },
-});
+}));

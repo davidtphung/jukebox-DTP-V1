@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { parseLink } from '../shared/links.ts';
 import type { Intent, Progress, ServerMessage } from '../shared/protocol.ts';
 import { apply, DEFAULT_SETTINGS, emptyRoom, type Op } from '../shared/room.ts';
@@ -33,7 +32,9 @@ export class Refusal extends Error {}
 const refuse = (why: string): never => { throw new Refusal(why); };
 /** Control characters and direction overrides out, so a name can't disguise itself or break a line. */
 const tidy = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, max);
-const token = (bytes = 9) => randomBytes(bytes).toString('base64url');
+// The Web Crypto names, so this file also runs inside the review copy, which has no server.
+const random = (bytes: number) => crypto.getRandomValues(new Uint8Array(bytes));
+const token = (bytes = 9) => btoa(String.fromCharCode(...random(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 interface Offer { fits: (Fit | null)[]; ids: string[] }
 
@@ -55,7 +56,7 @@ export class Room {
   private addedAt = new Map<string, number>();
   private waiting = new Map<string, { by: string; timer: NodeJS.Timeout; settle(tracks: Track[], error?: string): void }>();
   private progress: Progress = { position: 0, duration: 0, playing: false };
-  private session = randomBytes(8).toString('hex');
+  private session = [...random(8)].map((b) => b.toString(16).padStart(2, '0')).join('');
   private logged = 0;
   private decision: Pick<Decision, 'next' | 'fade'> & { wait: number } = { next: null, fade: null, wait: 0 };
   private offered: Offer | null = null;

@@ -1,4 +1,6 @@
-# Jukebox DTP V1
+# DTP SONICS
+
+NLT143 RESEARCH, [@davidtphung](https://x.com/davidtphung)
 
 A shared jukebox. Someone opens a room, everyone adds songs, and one device plays them as one continuous set.
 Guests can add YouTube videos, Spotify songs or files of their own. Files blend into each other on the beat. Streams can't be mixed, so they fade, and the app says so.
@@ -6,6 +8,12 @@ Guests can add YouTube videos, Spotify songs or files of their own. Files blend 
 ![A room with six demo songs](../docs/room.png)
 
 Mockups and accessibility notes: [Figma](https://www.figma.com/design/tWc7LAWsEjN34G16GriFUs). A speculative 2035 sibling of this app: [Bourdon](../docs/BOURDON-2035.md).
+
+## Try it
+
+**Review copy:** https://davidtphung.github.io/jukebox-DTP-V1/
+
+It runs entirely in the browser: demo songs, your own files, YouTube videos, blends, Cover Flow, the iPod and the settings all work. Press **Invite**, then **Open the guest's side**, to see both halves of a room in two tabs. Guests on phones, Spotify, playlists and sign-in need the server below. `npm run build:review` rebuilds it into `docs/`.
 
 ## Start it
 
@@ -146,7 +154,7 @@ OpenAI's Jukebox **generates** audio. It doesn't mix songs. The render page take
 - The original project is archived, needs PyTorch 1.4, and its licence allows **noncommercial use only**.
 - `jukebox/sample.py` gained three optional arguments, `--artist`, `--genre` and `--lyrics`. Without them it behaves as before.
 - Read from the code in this repository: three levels at 8x, 32x and 128x, 2048 codes each, an 8192-token context for the 5B prior, and that primed mode reads its prompt from the start of the file and counts it in the sample length.
-- From the project brief, not checked against the paper: that artist conditioning dominates style mixing, that style changes work best at interludes, and that continuations drift after about 30 seconds. They are why blending is done with signal processing here.
+- Read from [the paper](https://arxiv.org/abs/2005.00341): a minute of music takes about 9 hours, 1 to generate and 8 to upsample. The artist embedding "overpowers other information", so mixing styles is weak. Changing voice partway works best when the segment ends in an interlude. Even samples that start close to their prompt become new material after about 30 seconds. That's why blending is done with signal processing here.
 - **No render has been run.** The command is tested as text and against the model's vocabulary only.
 
 ## Design
@@ -211,4 +219,6 @@ npm run e2e
 
 `npm test` covers scoring, crossfade maths, links, the sequencer, the room server, adapters, tempo and key detection, stretching, the replay harness and the render command. `npm run e2e` needs a Playwright Chromium. It builds the app and drives a host and a phone together, measures a real blend in the browser (beats typically land 1 to 3 ms apart, 8 ms at worst), and runs the accessibility checks.
 
-**Not tested against the real thing:** Spotify and YouTube, which are stubbed, Google sign-in, Safari and Firefox, and any GPU.
+**YouTube, for real:** a video's title and length load, and YouTube's own player opens inside the app. Actual playback wasn't seen, because YouTube turned away the test machine. The automated tests use a stand-in.
+
+**Not tested against the real thing:** Spotify, Google sign-in, Safari and Firefox, and any GPU.

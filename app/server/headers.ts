@@ -3,7 +3,7 @@
  * gets its own policy because Essentia's WASM glue builds functions from strings; the page
  * itself never needs unsafe-eval.
  */
-const page = [
+export const page = [
   "default-src 'self'",
   "script-src 'self' https://sdk.scdn.co https://www.youtube.com https://accounts.google.com/gsi/client",
   "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",

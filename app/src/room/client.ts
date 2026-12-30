@@ -2,6 +2,7 @@ import type { Intent, Progress, ServerMessage } from '../../shared/protocol.ts';
 import { apply, type Op } from '../../shared/room.ts';
 import type { RoomState } from '../../shared/types.ts';
 import { Store } from '../store.ts';
+import { api, asGuest, connect, type Socket } from './net.ts';
 
 export interface RoomView {
   /** 'waiting' is a dropped connection that is being retried. */
@@ -20,9 +21,11 @@ export interface RoomView {
 
 export interface Pass { name: string; token?: string; host?: string }
 const slot = (id: string) => `jukebox:room:${id}`;
+/** A tab opened to try the guest's side keeps its own pass, or it would come in as the host. */
+const shelf = () => (asGuest ? sessionStorage : localStorage);
 export const passes = {
-  read(id: string): Pass | null { try { return JSON.parse(localStorage.getItem(slot(id)) ?? 'null'); } catch { return null; } },
-  write(id: string, p: Pass) { try { localStorage.setItem(slot(id), JSON.stringify(p)); } catch { /* private window */ } },
+  read(id: string): Pass | null { try { return JSON.parse(shelf().getItem(slot(id)) ?? 'null'); } catch { return null; } },
+  write(id: string, p: Pass) { try { shelf().setItem(slot(id), JSON.stringify(p)); } catch { /* private window */ } },
 };
 
 export class Refused extends Error {}
@@ -35,7 +38,7 @@ export class RoomClient extends Store<RoomView> {
   onOp: (op: Op, before: RoomState) => void = () => {};
   private pass: Pass;
   private idToken: string | undefined;
-  private ws: WebSocket | null = null;
+  private ws: Socket | null = null;
   private tries = 0;
   private timer = 0;
   private last = 0;
@@ -51,7 +54,7 @@ export class RoomClient extends Store<RoomView> {
     if (idToken) this.idToken = idToken;
     clearTimeout(this.timer);
     this.ws?.close();
-    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    const ws = connect();
     this.ws = ws;
     ws.onopen = () => ws.send(JSON.stringify({ join: { room: this.id, ...this.pass, idToken: this.idToken } }));
     ws.onmessage = (e) => { if (this.ws === ws) this.receive(JSON.parse(e.data)); };
@@ -104,7 +107,7 @@ export class RoomClient extends Store<RoomView> {
 }
 
 export async function createRoom(name: string): Promise<{ id: string; host: string }> {
-  const r = await fetch('/api/rooms', { method: 'POST', body: JSON.stringify({ name }) }).catch(() => { throw new Error("Couldn't reach the server."); });
+  const r = await api('/api/rooms', { method: 'POST', body: JSON.stringify({ name }) }).catch(() => { throw new Error("Couldn't reach the server."); });
   const d = await r.json();
   if (!r.ok) throw new Error(d.error ?? "Couldn't make a room.");
   return d;

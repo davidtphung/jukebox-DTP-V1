@@ -132,7 +132,7 @@ export class SpotifySource extends Store<SpotifyView> implements Source {
     await up;
     await new Promise<void>((ok, no) => {
       const fail = (status: SpotifyView['status'], kind: ConstructorParameters<typeof Trouble>[0]) => () => { this.set({ status }); const t = new Trouble(kind); no(t); if (this.on) this.events.trouble(t); };
-      const p = new w.Spotify.Player({ name: 'Jukebox DTP', volume: 0.8, getOAuthToken: (cb: (t: string) => void) => { this.auth.access().then(cb, fail('signed-out', 'signed-out')); } });
+      const p = new w.Spotify.Player({ name: 'DTP SONICS', volume: 0.8, getOAuthToken: (cb: (t: string) => void) => { this.auth.access().then(cb, fail('signed-out', 'signed-out')); } });
       this.player = p;
       p.addListener('ready', ({ device_id }: { device_id: string }) => { this.device = device_id; this.set({ status: 'ready' }); ok(); });
       p.addListener('not_ready', () => { this.device = ''; this.set({ status: 'connecting' }); });

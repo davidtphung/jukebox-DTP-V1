@@ -3,10 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Config } from '../../shared/protocol.ts';
 import { queueOf } from '../../shared/sequencer.ts';
 import { passes, type RoomView } from '../room/client.ts';
+import { api, asGuest } from '../room/net.ts';
 import { library, Session } from '../session.ts';
 import { useStore } from '../store.ts';
 import { AddSheet, Composer, Reading, settle, type Added } from './AddSongs.tsx';
-import { attempt, count, say, Sheet, State, ThemeButton, toast } from './bits.tsx';
+import { attempt, count, Credit, say, Sheet, State, ThemeButton, toast } from './bits.tsx';
 import { cap, hostOf, navigate, ordinal, useMe, useRoom, useRoomState } from './hooks.ts';
 import { Icon } from './icons.tsx';
 import { IPod } from './IPod.tsx';
@@ -28,7 +29,8 @@ function Invite({ s, config, close }: { s: Session; config: Config | null; close
     <p>Anyone with this link can add songs. The music plays here, on the host's device.</p>
     <div className="qr" role="img" aria-label="QR code for the room link" dangerouslySetInnerHTML={{ __html: code }} />
     <input className="field mono" readOnly aria-label="Room link" value={url} onFocus={(e) => e.target.select()} />
-    {config && !config.reachable && <div className="box"><Icon name="triangle-alert" /><p>This link only opens on this computer for now. To let people on your network join, start the server with HOST=0.0.0.0. The README shows how.</p></div>}
+    {config?.preview && <><div className="box"><Icon name="info" /><p>This is the review copy. It has no server, so the link only works in this browser. Open the guest's side in another tab to see both halves of a room.</p></div><a className="btn line" href={`${url}?guest`} target="_blank" rel="noopener"><Icon name="external-link" size={17} />Open the guest's side</a></>}
+    {config && !config.preview && !config.reachable && <div className="box"><Icon name="triangle-alert" /><p>This link only opens on this computer for now. To let people on your network join, start the server with HOST=0.0.0.0. The README shows how.</p></div>}
     <button className="btn solid" onClick={() => void share()}><Icon name="copy" />{'share' in navigator ? 'Share link' : 'Copy link'}</button>
   </Sheet>;
 }
@@ -71,7 +73,7 @@ function Open({ s, page, config }: { s: Session; page: string; config: Config | 
   const trouble = useStore(s.player, (v) => v.trouble);
   const host = me.role === 'host', here = Object.values(st.members).filter((m) => m.online).length, video = player && st.now?.track.source === 'youtube', ipod = page === '/ipod', base = `/r/${s.client.id}`;
   useAnnouncer(s);
-  useEffect(() => { document.title = st.now ? `${st.now.track.title}, ${st.name}` : `${st.name}, Jukebox DTP`; }, [st.now?.id, st.name]);
+  useEffect(() => { document.title = st.now ? `${st.now.track.title}, ${st.name}` : `${st.name}, DTP SONICS`; }, [st.now?.id, st.name]);
   const add = async (a: Added): Promise<boolean> => {
     const n = 'tracks' in a ? a.tracks.length : 0, p = 'link' in a ? s.addLink(a.link) : s.addTracks(a.tracks);
     return attempt(p, n === 1 && 'tracks' in a ? `${a.tracks[0]!.title} added.` : n ? `${count(n, 'song')} added.` : 'Added.');
@@ -116,17 +118,17 @@ function Open({ s, page, config }: { s: Session; page: string; config: Config | 
     {sheet === 'add' && <AddSheet close={() => open(null)} add={add} host={player} hostName={hostOf(st)} uploads={<Uploads s={s} />} />}
     {sheet === 'invite' && <Invite s={s} config={config} close={() => open(null)} />}
     {sheet === 'keys' && <Keys close={() => open(null)} />}
-    {sheet === 'people' && <Sheet title="In the room" close={() => open(null)}><People s={s} /><button className="btn line" onClick={() => open('invite')}><Icon name="user-plus" size={17} />Invite people</button><div onClick={() => open(null)}><Nav base={base} room page={page} /></div></Sheet>}
+    {sheet === 'people' && <Sheet title="In the room" close={() => open(null)}><People s={s} /><button className="btn line" onClick={() => open('invite')}><Icon name="user-plus" size={17} />Invite people</button><div onClick={() => open(null)}><Nav base={base} room page={page} /></div><Credit /></Sheet>}
   </div>;
 }
 
 /** Everything before a room is open: finding it, asking for a name, and the ways it can end. */
 export function Room({ id, page, config }: { id: string; page: string; config: Config | null }) {
   const [s, set] = useState<Session | null>(null), [info, setInfo] = useState<{ name: string; requireSignIn: boolean } | 'gone' | 'offline' | null>(null), hostToken = useRef<string | undefined>(undefined);
-  if (hostToken.current === undefined) { hostToken.current = /(?:^#|&)host=([\w-]+)/.exec(location.hash)?.[1] ?? ''; if (hostToken.current) history.replaceState(null, '', location.pathname); }
+  if (hostToken.current === undefined) { hostToken.current = /(?:^#|&)host=([\w-]+)/.exec(location.hash)?.[1] ?? ''; if (hostToken.current) history.replaceState(null, '', location.pathname); if (asGuest) hostToken.current = ''; }
   const known = useRef(passes.read(id)).current;
   const start = (name: string, idToken?: string) => { const x = new Session(id, { ...known, name, ...(hostToken.current ? { host: hostToken.current } : {}) }, config?.spotifyClientId ?? ''); if (idToken) x.client.open(idToken); if (import.meta.env.DEV) (window as any).session = x; set(x); };
-  const find = () => { setInfo(null); fetch(`/api/rooms/${encodeURIComponent(id)}`).then(async (r) => setInfo(r.ok ? await r.json() : r.status === 404 ? 'gone' : 'offline'), () => setInfo('offline')); };
+  const find = () => { setInfo(null); api(`/api/rooms/${encodeURIComponent(id)}`).then(async (r) => setInfo(r.ok ? await r.json() : r.status === 404 ? 'gone' : 'offline'), () => setInfo('offline')); };
   useEffect(find, [id]);
   const ready = info && typeof info === 'object' && config;
   useEffect(() => { if (ready && !s && known?.name && (known.host || known.token) && !info.requireSignIn) start(known.name); }, [ready]);

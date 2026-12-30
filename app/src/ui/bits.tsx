@@ -129,6 +129,8 @@ export function MenuButton({ label, items, tabIndex }: { label: string; items: C
   </>;
 }
 
+export const Credit = () => <p className="credit"><span>NLT143 RESEARCH</span><a href="https://x.com/davidtphung" target="_blank" rel="noreferrer" aria-label="@davidtphung on X">@davidtphung</a></p>;
+
 /** One shape for everything that is empty, loading, blocked or broken: what happened, what still works, one way on. */
 export function State({ icon, title, children, acts, focus, level = 2 }: { icon: IconName; title: string; children?: ReactNode; acts?: { label: string; run?(): void; href?: string }[]; focus?: boolean; level?: 1 | 2 }) {
   const ref = useRef<HTMLDivElement>(null), H = `h${level}` as 'h1';

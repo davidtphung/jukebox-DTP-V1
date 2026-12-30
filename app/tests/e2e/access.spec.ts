@@ -44,7 +44,7 @@ test('Tab reaches the controls in reading order, and the queue is one stop', asy
   await page.evaluate(() => { (document.activeElement as HTMLElement)?.blur(); document.body.tabIndex = -1; document.body.focus(); });
   const seen: string[] = [];
   for (let i = 0; i < 22; i++) { await page.keyboard.press('Tab'); seen.push(await page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.getAttribute('aria-label') ?? e.id ?? e.textContent ?? ''; }).then(async (l) => l || await page.evaluate(() => document.activeElement?.textContent?.trim() ?? ''))); }
-  const order = ['Skip to the music', 'Jukebox DTP', 'New room', 'iPod view', 'Jukebox render', 'Room settings', 'Use dark colours', 'Invite', 'Covers', 'Back to the start', 'Pause', 'Next', 'Position', 'Mute', 'Volume', 'YouTube or Spotify link', 'My files', 'Add to queue', 'Flow mode', 'Copper Sun', 'More for Copper Sun'];
+  const order = ['Skip to the music', 'DTP SONICS', 'New room', 'iPod view', 'Jukebox render', 'Room settings', 'Use dark colours', 'Invite', 'Covers', 'Back to the start', 'Pause', 'Next', 'Position', 'Mute', 'Volume', 'YouTube or Spotify link', 'My files', 'Add to queue', 'Flow mode', 'Copper Sun', 'More for Copper Sun'];
   let at = -1;
   for (const o of order) { const n = seen.findIndex((x, i) => i > at && x.includes(o)); expect(n, `${o} after ${seen[at]} in ${JSON.stringify(seen)}`).toBeGreaterThan(at); at = n; }
   await page.getByRole('group', { name: /Copper Sun/ }).focus(); await page.keyboard.press('ArrowDown');

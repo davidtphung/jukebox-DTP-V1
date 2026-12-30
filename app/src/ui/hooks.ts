@@ -51,5 +51,8 @@ export function removeSong(s: Session, i: QueueItem) {
 export const ordinal = (n: number) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n - 1] ?? `number ${n}`;
 export { spoken };
 
-export function navigate(path: string, replace = false) { history[replace ? 'replaceState' : 'pushState'](null, '', path); dispatchEvent(new PopStateEvent('popstate')); }
-export function link(path: string) { return { href: path, onClick: (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); navigate(path); } }; }
+/** The app can live in a folder, as it does on GitHub Pages. Everything else thinks in plain paths. */
+const ROOT = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const here = () => location.pathname.slice(ROOT.length) || '/';
+export function navigate(path: string, replace = false) { history[replace ? 'replaceState' : 'pushState'](null, '', ROOT + path); dispatchEvent(new PopStateEvent('popstate')); }
+export function link(path: string) { return { href: ROOT + path, onClick: (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); navigate(path); } }; }

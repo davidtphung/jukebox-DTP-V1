@@ -131,9 +131,10 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
-# Jukebox DTP app
+# DTP SONICS app
 app/node_modules/
 app/dist/
+app/dist-review/
 app/.data/
 app/.env
 app/.env.local

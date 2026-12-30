@@ -1,5 +1,5 @@
 {
-  "name": "jukebox-dtp",
+  "name": "dtp-sonics",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:review": "tsc --noEmit && vite build --mode review --outDir dist-review && node scripts/review.ts",
     "start": "node server/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

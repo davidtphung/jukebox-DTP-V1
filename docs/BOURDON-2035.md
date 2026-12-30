@@ -1,6 +1,6 @@
 # Bourdon: a music player for 2035 with no front
 
-*A concept by David T Phung. It stands beside Jukebox DTP V1 and doesn't replace it. "Bourdon" is a working name: the drone string under a hurdy-gurdy, the lowest bell in a tower, the note everything else stands on.*
+*A concept by David T Phung. It stands beside DTP SONICS and doesn't replace it. "Bourdon" is a working name: the drone string under a hurdy-gurdy, the lowest bell in a tower, the note everything else stands on.*
 
 **How to read the claims.** `[S]` has a source, listed at the end. `[A]` is my assumption or a target I chose, to be proved or killed by the prototype. `[2035]` is speculation about parts, licences or platforms that don't exist yet.
 
@@ -207,7 +207,7 @@ Tribes are what acoustic space *does*, so the counterweight has to be structural
 | 2 UWB development kits | The aux gesture. The other pucks fake it with a button. | $100 |
 | Testers' own phones and open-ear headphones | The field, using Web Audio HRTF panning | $0 |
 
-**What's borrowed.** Snapcast already does synchronised rooms, and its authors state typical deviation below 0.2 ms `[S9]`. That figure is for the main client, so measure the ESP32 one and don't trust it. The shared queue, one-turn-each order, key and tempo ranking and beat-matched blending come straight from Jukebox DTP V1.
+**What's borrowed.** Snapcast already does synchronised rooms, and its authors state typical deviation below 0.2 ms `[S9]`. That figure is for the main client, so measure the ESP32 one and don't trust it. The shared queue, one-turn-each order, key and tempo ranking and beat-matched blending come straight from DTP SONICS.
 
 **What's faked, and said so.** Head turns come from an IMU clipped to the headphones. Wells are hand-made loops. Merging is triggered by an operator. The Pi is a server, so "serverless" isn't being tested, only what it feels like.
 

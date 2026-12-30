@@ -3,7 +3,7 @@ import type { Config } from '../../shared/protocol.ts';
 import { config as load } from '../session.ts';
 import { SpotifyAuth } from '../sources/spotify.ts';
 import { Messages, State, ThemeButton } from './bits.tsx';
-import { navigate } from './hooks.ts';
+import { here, navigate } from './hooks.ts';
 import { Render } from './Render.tsx';
 import { Room } from './Room.tsx';
 import { Side } from './Side.tsx';
@@ -16,10 +16,10 @@ function Callback({ config }: { config: Config }) {
 }
 
 export function App() {
-  const [path, set] = useState(location.pathname), [config, setConfig] = useState<Config | null>(null);
-  useEffect(() => { const f = () => set(location.pathname); addEventListener('popstate', f); void load().then(setConfig); return () => removeEventListener('popstate', f); }, []);
+  const [path, set] = useState(here), [config, setConfig] = useState<Config | null>(null);
+  useEffect(() => { const f = () => set(here()); addEventListener('popstate', f); void load().then(setConfig); return () => removeEventListener('popstate', f); }, []);
   const room = /^\/r\/([\w-]+)(\/(?:ipod|render|settings))?\/?$/.exec(path);
-  useEffect(() => { if (!room) document.title = path === '/render' ? 'Jukebox render, Jukebox DTP' : 'Jukebox DTP'; }, [path]);
+  useEffect(() => { if (!room) document.title = path === '/render' ? 'Jukebox render, DTP SONICS' : 'DTP SONICS'; }, [path]);
   return <><a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the music</a>
     {room ? <Room key={room[1]} id={room[1]!} page={room[2] ?? ''} config={config} />
       : path === '/callback' ? config && <Callback config={config} />

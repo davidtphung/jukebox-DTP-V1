@@ -4,6 +4,7 @@ import { planTransition } from '../shared/transition.ts';
 import type { QueueItem, Track } from '../shared/types.ts';
 import { Library } from './library/library.ts';
 import { Player } from './player/player.ts';
+import { api, REVIEW } from './room/net.ts';
 import { RoomClient, type Pass } from './room/client.ts';
 import { LocalSource } from './sources/local.ts';
 import { Trouble } from './sources/source.ts';
@@ -15,7 +16,7 @@ import { Store } from './store.ts';
 export const library = new Library();
 
 let asked: Promise<Config> | null = null;
-export const config = () => (asked ??= fetch('/api/config').then((r) => r.json()).catch(() => { asked = null; return { shareBase: location.origin, reachable: true, youtubeKey: false, spotifyClientId: '', googleClientId: '' }; }));
+export const config = () => (asked ??= api('/api/config').then((r) => r.json()).catch(() => { asked = null; return { shareBase: location.origin, reachable: true, youtubeKey: false, spotifyClientId: '', googleClientId: '' }; }));
 
 export interface Upload { id: string; key: string; title: string; done: number; error: string }
 export interface Work {
@@ -128,7 +129,7 @@ export class Session {
     this.fetching.add(id);
     try {
       if (library.isDemo(item.track.key) === undefined && !await library.has(item.track.key)) {
-        const r = await fetch(`/api/rooms/${this.client.id}/files/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+        const r = await api(`/api/rooms/${this.client.id}/files/${id}`, { headers: { Authorization: `Bearer ${token}` } });
         if (!r.ok) return;
         await library.addGuest(item.track.key, await r.blob());
       }
@@ -165,6 +166,10 @@ export class Session {
     this.work.set({ uploads: [...this.work.value.uploads, { id: i.id, key: i.track.key, title: i.track.title, done: 0, error: '' }] });
     const blob = await library.get(i.track.key).catch(() => null);
     if (!blob) return this.change(i.id, { error: "That file can't be opened any more." });
+    if (REVIEW) {
+      const r = await api(`/api/rooms/${this.client.id}/files/${i.id}`, { method: 'PUT', headers: { Authorization: `Bearer ${this.client.value.token}` }, body: blob }).catch(() => null);
+      return r?.ok ? this.work.set({ uploads: this.work.value.uploads.filter((u) => u.id !== i.id) }) : this.change(i.id, { error: 'The upload was interrupted.' });
+    }
     // fetch() still can't report upload progress.
     const x = new XMLHttpRequest();
     this.sending.set(i.id, x);
