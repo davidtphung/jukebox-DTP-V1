@@ -1,0 +1,74 @@
+import { CAPABILITIES } from '../../shared/transition.ts';
+import type { Capabilities, Track } from '../../shared/types.ts';
+import { loadScript, Trouble, VolumeFader, type Source, type SourceEvents } from './source.ts';
+
+/** iPhones and iPads leave volume to the buttons on the side, so a fade can't be done from code there. */
+export const volumeIsFixed = (ua = navigator.userAgent, touch = navigator.maxTouchPoints) => /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+
+const ready = async (): Promise<any> => {
+  const w = window as any;
+  if (w.YT?.Player) return w.YT;
+  const up = new Promise<void>((ok) => { const was = w.onYouTubeIframeAPIReady; w.onYouTubeIframeAPIReady = () => { was?.(); ok(); }; });
+  await loadScript('https://www.youtube.com/iframe_api');
+  await up;
+  return w.YT;
+};
+
+/**
+ * YouTube's own player, on screen the whole time it plays, with nothing on top of it. The app asks it to
+ * play, pause and change volume, and never touches the sound itself.
+ */
+export class YouTubeSource implements Source {
+  readonly id = 'youtube' as const;
+  readonly capabilities: Capabilities = { ...CAPABILITIES.youtube, fade: !volumeIsFixed() };
+  events: SourceEvents = { ended() {}, trouble() {} };
+  /** The screen puts an element here whenever a video is on. */
+  private stage: { get(): Promise<HTMLElement> };
+  private player: any = null;
+  private host: HTMLElement | null = null;
+  private fader = new VolumeFader((v) => this.player?.setVolume?.(Math.round(v * 100)));
+
+  constructor(stage: { get(): Promise<HTMLElement> }) { this.stage = stage; }
+
+  /** Links are looked up by the server, which holds the API key. */
+  async list(): Promise<Track[]> { return []; }
+  async prepare() { await ready(); }
+
+  async play(track: Track, { fadeIn }: { fadeIn: number }) {
+    const YT = await ready(), stage = await this.stage.get(), videoId = track.key.slice(8);
+    this.fader.jump(fadeIn && this.capabilities.fade ? 0 : 1);
+    if (this.player && this.host?.isConnected && stage.contains(this.host)) this.player.loadVideoById(videoId);
+    else {
+      this.player?.destroy?.();
+      this.host = document.createElement('div');
+      stage.replaceChildren(this.host);
+      const mount = document.createElement('div');
+      this.host.append(mount);
+      await new Promise<void>((ok) => {
+        this.player = new YT.Player(mount, {
+          videoId, width: '100%', height: '100%', playerVars: { autoplay: 1, playsinline: 1, rel: 0, origin: location.origin },
+          events: {
+            onReady: () => ok(),
+            onStateChange: (e: { data: number }) => { if (e.data === 0) this.events.ended(); },
+            onError: (e: { data: number }) => { ok(); this.events.trouble(new Trouble(e.data === 101 || e.data === 150 ? 'youtube-blocked' : 'youtube-gone')); },
+          },
+        });
+      });
+      const frame = this.player.getIframe?.() as HTMLIFrameElement | undefined;
+      if (frame) frame.title = `YouTube player, ${track.title}`;
+      this.player.playVideo?.();
+    }
+    if (fadeIn && this.capabilities.fade) void this.fader.to(1, fadeIn);
+  }
+
+  pause() { this.player?.pauseVideo?.(); }
+  resume() { this.player?.playVideo?.(); }
+  seek(s: number) { this.player?.seekTo?.(s, true); }
+  volume(v: number) { this.fader.set(v); }
+  fadeOut(seconds: number) { return this.capabilities.fade ? this.fader.to(0, seconds, (x) => 1 - (1 - x) ** 1.6) : Promise.resolve(); }
+  stop() { try { this.player?.destroy?.(); } catch { /* already gone */ } this.player = null; this.host?.remove(); this.host = null; }
+  get head() {
+    const p = this.player;
+    return { position: p?.getCurrentTime?.() ?? 0, duration: p?.getDuration?.() ?? 0, playing: [1, 3].includes(p?.getPlayerState?.()) };
+  }
+}
