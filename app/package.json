@@ -16,6 +16,10 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "loop:propose": "node loop/propose.ts",
+    "loop:watch": "node loop/watch.ts watch",
+    "loop:report": "node loop/watch.ts report",
+    "loop:approve": "node loop/watch.ts approve",
+    "loop:rehearse": "node loop/watch.ts rehearse",
     "loop:guard": "node loop/guard.ts",
     "loop:rollback": "node loop/rollback.ts",
     "postloop:rollback": "vite build"

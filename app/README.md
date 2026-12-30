@@ -144,6 +144,26 @@ Undo the last tuning with one command:
 npm run loop:rollback
 ```
 
+### Leave it running
+
+```bash
+npm run loop:watch
+```
+
+This works the way a Kubernetes controller does. Once an hour it looks at how things are, compares that with the goal, does one thing about the difference, and writes it down. Everything it knows is on disk, so you can stop and start it whenever you like. It's a plain Node process beside the room server. There's no cluster to run.
+
+| It finds | It does |
+| --- | --- |
+| Too few new sessions | Waits, and says how many are missing |
+| Enough new sessions | Tests other settings and logs the result, win or lose |
+| Settings that win | Saves the suggestion and waits for you. It never uses them by itself |
+| A new version people skip more | Asks you to roll back |
+| Damaged settings | Says so and leaves them alone |
+
+`npm run loop:report` prints where it stands and the last 7 days of its log. `npm run loop:approve` shows a waiting suggestion and asks you to type its version, or `no`. It only works in a terminal, so a script can't answer for you. `npm run loop:rehearse` shows the whole thing on made-up listeners and keeps nothing.
+
+The log is `.data/loop/events.jsonl`. Every test is also in [`loop/CHANGELOG.md`](loop/CHANGELOG.md).
+
 There are no real sessions yet. The starting weights are a guess, and the harness has only been tested on made-up listeners.
 
 ## Jukebox render
