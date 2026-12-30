@@ -1,7 +1,6 @@
 /**
- * Only the streaming players' own hosts are allowed beyond this server. The analysis worker
- * gets its own policy because Essentia's WASM glue builds functions from strings; the page
- * itself never needs unsafe-eval.
+ * Only the streaming players' own hosts are allowed beyond this server. The analysis worker gets its
+ * own policy because it runs WASM. Nothing here needs unsafe-eval: see scripts/closures.ts.
  */
 export const page = [
   "default-src 'self'",
@@ -13,7 +12,7 @@ export const page = [
   'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://sdk.scdn.co https://accounts.google.com/gsi/',
   "worker-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
 ].join('; ');
-const worker = "default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'";
+const worker = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
 
 export function headersFor(path: string): Record<string, string> {
   return {

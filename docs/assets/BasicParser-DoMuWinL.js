@@ -1,0 +1,1 @@
+import{C as e,k as t}from"./Util-DrLFNSkL.js";var n=class{metadata;tokenizer;options;constructor(t,n,r){e(r),this.metadata=t,this.tokenizer=n,this.options=r}readToken(e,n){return t(this.tokenizer,e,this.options,n)}};export{n as t};

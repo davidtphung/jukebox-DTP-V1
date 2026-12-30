@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { createRooms } from './server/app.ts';
+import { noEval } from './scripts/closures.ts';
 import { env, publicConfig } from './server/env.ts';
 import { headersFor, page } from './server/headers.ts';
 
@@ -40,9 +41,10 @@ const review = (): Plugin => ({
 export default defineConfig(({ mode }) => ({
   // The review copy runs in a folder or at the top of a domain. See src/root.ts.
   base: mode === 'review' ? './' : '/',
-  plugins: [react(), rooms(), ...(mode === 'review' ? [review()] : [])],
+  plugins: [react(), noEval(), rooms(), ...(mode === 'review' ? [review()] : [])],
   server: { host: env.host, port: env.port, strictPort: true },
-  worker: { format: 'es', rollupOptions: { output: { entryFileNames: 'assets/[name]-[hash].js' } } },
+  optimizeDeps: { exclude: ['essentia.js'] },
+  worker: { format: 'es', plugins: () => [noEval()], rollupOptions: { output: { entryFileNames: 'assets/[name]-[hash].js' } } },
   build: { target: 'es2022', sourcemap: false },
   test: { include: ['tests/unit/**/*.test.ts'] },
 }));

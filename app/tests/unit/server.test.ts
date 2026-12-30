@@ -108,7 +108,9 @@ it('accepts only sign-in tokens issued for this app', async () => {
   expect(await verifySignIn(await sign('app', undefined, '-5m'), 'app', get)).toBeNull();
 });
 
-it('keeps unsafe-eval out of the page policy', () => {
+it('never allows unsafe-eval, in the page or the worker', () => {
   expect(headersFor('/index.html')['Content-Security-Policy']).not.toContain('unsafe-eval');
-  expect(headersFor('/assets/analysis.worker-abc.js')['Content-Security-Policy']).toContain('unsafe-eval');
+  const worker = headersFor('/assets/analysis.worker-abc.js')['Content-Security-Policy'];
+  expect(worker).toContain("'wasm-unsafe-eval'");
+  expect(worker).not.toContain("'unsafe-eval'");
 });
