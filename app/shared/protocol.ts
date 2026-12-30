@@ -34,6 +34,8 @@ export type ServerMessage =
   | { m: 'player'; you: boolean; online: boolean }
   | { m: 'progress'; progress: Progress }
   | { m: 'skip' }
+  /** A guest's file is ready for the player to fetch. */
+  | { m: 'file'; id: string }
   | { m: 'resolve'; request: string; kind: 'track' | 'playlist'; id: string }
   | { m: 'bye'; reason: string };
 
