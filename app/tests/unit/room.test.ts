@@ -56,6 +56,19 @@ describe('ordering', () => {
   });
 });
 
+describe('moving your own tracks', () => {
+  it("swaps two of your own, and never touches anyone else's turn", async () => {
+    await ana.link(1); await ben.link(2); await ana.link(3); await ben.link(4);
+    const order = () => queueOf(host.state).map((i) => i.track.title);
+    const before = queueOf(host.state).map((i) => i.by), v3 = Object.values(host.state.items).find((i) => i.track.title === 'V3')!;
+    await ana.do({ t: 'move', id: v3.id, by: -1 });
+    expect(order().filter((t) => t === 'V1' || t === 'V3')).toEqual(['V3', 'V1']);
+    expect(queueOf(host.state).map((i) => i.by)).toEqual(before);
+    await expect(ana.do({ t: 'move', id: v3.id, by: -1 })).rejects.toThrow('already your first');
+    await expect(ben.do({ t: 'move', id: v3.id, by: 1 })).rejects.toThrow('your own');
+  });
+});
+
 describe('adding', () => {
   it('refuses duplicates, including the track playing now', async () => {
     await ana.link(1);

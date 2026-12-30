@@ -17,7 +17,7 @@ const worker = "default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe
 
 export function headersFor(path: string): Record<string, string> {
   return {
-    'Content-Security-Policy': /worker[^/]*\.js$/.test(path) ? worker : page,
+    'Content-Security-Policy': /worker[^/]*\.[jt]s$/.test(path) ? worker : page,
     'X-Content-Type-Options': 'nosniff',
     // YouTube's player needs to know which site embeds it.
     'Referrer-Policy': 'strict-origin-when-cross-origin',

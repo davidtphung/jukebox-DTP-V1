@@ -9,6 +9,7 @@ export type Intent =
   | { t: 'restore'; id: string }
   | { t: 'approve'; id: string }
   | { t: 'playNext'; id: string }
+  | { t: 'move'; id: string; by: 1 | -1 }
   | { t: 'unpin'; id: string }
   | { t: 'report'; id: string }
   | { t: 'block'; member: string }

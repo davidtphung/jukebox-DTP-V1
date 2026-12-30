@@ -209,6 +209,15 @@ export class Room {
         // If the player has already prepared another track, take that back: the host's word goes first.
         return this.emit({ t: 'pin', id: i.id, pin: front }, { t: 'next', id: null }) as undefined;
       }
+      case 'move': {
+        const i = item(intent.id);
+        if (i.by !== me.id) refuse('You can only move your own tracks.');
+        // Swapping with yourself keeps everyone else's turn exactly where it was.
+        const mine = Object.values(this.state.items).filter((x) => x.by === me.id && x.pin === null && x.status === i.status).sort((a, b) => a.order - b.order);
+        const other = mine[mine.indexOf(i) + (intent.by === 1 ? 1 : -1)] ?? refuse(intent.by === 1 ? 'That is already your last track.' : 'That is already your first track.');
+        if (i.pin !== null) refuse('The host has already moved that one to the front.');
+        return this.emit({ t: 'swap', a: i.id, b: other.id }) as undefined;
+      }
       case 'unpin': hostOnly(); return this.emit({ t: 'pin', id: item(intent.id).id, pin: null }) as undefined;
       case 'report': {
         const i = item(intent.id);

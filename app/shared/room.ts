@@ -11,6 +11,7 @@ export type Op =
   | { t: 'remove'; ids: string[] }
   | { t: 'restore'; id: string }
   | { t: 'pin'; id: string; pin: number | null }
+  | { t: 'swap'; a: string; b: string }
   | { t: 'report'; id: string; by: string; held: boolean }
   | { t: 'play'; id: string | null }
   | { t: 'trial'; id: string | null; fade: number }
@@ -55,6 +56,10 @@ function reduce(s: RoomState, op: Op): RoomState {
       return item ? { ...s, items: { ...s.items, [item.id]: item }, removed: s.removed.filter((i) => i !== item) } : s;
     }
     case 'pin': return edit(op.id, { pin: op.pin });
+    case 'swap': {
+      const a = s.items[op.a], b = s.items[op.b];
+      return a && b ? { ...s, items: { ...s.items, [a.id]: { ...a, order: b.order }, [b.id]: { ...b, order: a.order } } } : s;
+    }
     case 'report': {
       const item = s.items[op.id];
       if (!item || item.reports.includes(op.by)) return s;

@@ -59,7 +59,7 @@ export interface QueueItem {
   id: string;
   track: Track;
   by: string;
-  /** Server order of arrival. Never reused. */
+  /** Server order of arrival. People can swap it between two of their own tracks. */
   order: number;
   status: ItemStatus;
   /** Set when the host moved it to the front. Lower plays sooner. */
