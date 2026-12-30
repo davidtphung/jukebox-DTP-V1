@@ -51,6 +51,8 @@ export class Library extends Store<LibraryView> {
     if (save && s.handle) void db.put('files', s.key, s);
   }
 
+  /** Every song this device has opened. */
+  get list(): Track[] { return [...this.songs.values()].map(toTrack); }
   isDemo(key: string) { return this.demos.get(key); }
 
   async demoTracks(): Promise<Track[]> {

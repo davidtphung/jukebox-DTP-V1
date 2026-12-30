@@ -113,7 +113,7 @@ export interface RoomState {
   fade: number;
   /** Members' verdicts on the transition into the current track. */
   thumbs: Record<string, 1 | -1>;
-  history: { key: string; title: string; by: string }[];
+  history: { track: Track; by: string }[];
   /** Kept so that removing something can be undone. */
   removed: QueueItem[];
   spotifyReady: boolean;

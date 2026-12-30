@@ -16,6 +16,7 @@ export type Intent =
   | { t: 'voteSkip' }
   | { t: 'thumb'; up: 1 | -1 }
   | { t: 'settings'; patch: Partial<RoomSettings> }
+  | { t: 'rename'; what: 'me' | 'room'; name: string }
   /* player of record only */
   | { t: 'claimPlayer' }
   | { t: 'advance'; from: string | null; to: string | null; reason: 'ended' | 'skipped' | 'error' }

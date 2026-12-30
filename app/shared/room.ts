@@ -1,9 +1,10 @@
 import { TUNING } from './scoring.ts';
-import type { ItemStatus, Member, QueueItem, RoomSettings, RoomState, SharedAnalysis } from './types.ts';
+import type { ItemStatus, Member, QueueItem, RoomSettings, RoomState, SharedAnalysis, Track } from './types.ts';
 
 /** Facts, already decided and numbered by the server. Every client applies the same ones in the same order. */
 export type Op =
   | { t: 'member'; member: Member }
+  | { t: 'name'; name: string }
   | { t: 'memberGone'; id: string }
   | { t: 'settings'; settings: RoomSettings }
   | { t: 'add'; items: QueueItem[] }
@@ -32,6 +33,9 @@ export const emptyRoom = (id: string, name: string): RoomState => ({
   votes: [], trial: null, weights: TUNING.weights, fade: TUNING.fadeSeconds, thumbs: {}, history: [], removed: [], spotifyReady: false,
 });
 
+/** Past songs only need what their cover is drawn from. */
+const light = (t: Track): Track => (t.analysis ? { ...t, analysis: { ...t.analysis, barEnergy: [] } } : t);
+
 const without = <T>(o: Record<string, T>, ids: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !ids.includes(k)));
 
 export function apply(s: RoomState, op: Op, seq: number): RoomState {
@@ -43,6 +47,7 @@ function reduce(s: RoomState, op: Op): RoomState {
     s.items[id] ? { ...s, items: { ...s.items, [id]: { ...s.items[id], ...change } } } : s;
   switch (op.t) {
     case 'member': return { ...s, members: { ...s.members, [op.member.id]: op.member } };
+    case 'name': return { ...s, name: op.name };
     case 'memberGone': return { ...s, members: without(s.members, [op.id]), votes: s.votes.filter((v) => v !== op.id) };
     case 'settings': return { ...s, settings: op.settings };
     case 'add': return { ...s, items: { ...s.items, ...Object.fromEntries(op.items.map((i) => [i.id, i])) } };
@@ -67,7 +72,7 @@ function reduce(s: RoomState, op: Op): RoomState {
     }
     case 'play': {
       const item = op.id ? s.items[op.id] ?? null : null;
-      const past = s.now ? [...s.history, { key: s.now.track.key, title: s.now.track.title, by: s.now.by }].slice(-50) : s.history;
+      const past = s.now ? [...s.history, { track: light(s.now.track), by: s.now.by }].slice(-30) : s.history;
       return { ...s, now: item, next: null, votes: [], trial: null, thumbs: {}, history: past, items: op.id ? without(s.items, [op.id]) : s.items };
     }
     case 'trial': return { ...s, trial: op.id, fade: op.fade };

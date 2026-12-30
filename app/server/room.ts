@@ -31,6 +31,8 @@ export interface RoomDeps {
 
 export class Refusal extends Error {}
 const refuse = (why: string): never => { throw new Refusal(why); };
+/** Control characters and direction overrides out, so a name can't disguise itself or break a line. */
+const tidy = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, max);
 const token = (bytes = 9) => randomBytes(bytes).toString('base64url');
 
 interface Offer { fits: (Fit | null)[]; ids: string[] }
@@ -69,8 +71,8 @@ export class Room {
     this.touched = this.now();
     this.hostToken = saved?.hostToken ?? token(24);
     this.state = saved
-      ? { ...saved.state, settings: { ...DEFAULT_SETTINGS, ...saved.state.settings }, members: Object.fromEntries(Object.entries(saved.state.members).map(([k, m]) => [k, { ...m, online: false }])), weights: TUNING.weights, fade: TUNING.fadeSeconds, trial: null, spotifyReady: false }
-      : emptyRoom(token(), name.trim().slice(0, 60) || 'Jukebox');
+      ? { ...saved.state, settings: { ...DEFAULT_SETTINGS, ...saved.state.settings }, members: Object.fromEntries(Object.entries(saved.state.members).map(([k, m]) => [k, { ...m, online: false }])), weights: TUNING.weights, fade: TUNING.fadeSeconds, trial: null, spotifyReady: false, history: saved.state.history.filter((h) => h.track) }
+      : emptyRoom(token(), tidy(name, 60) || 'Jukebox');
     if (saved) {
       this.secrets = new Map(saved.secrets);
       this.blocked = new Set(saved.blocked);
@@ -108,7 +110,7 @@ export class Room {
     secret.account = account;
     this.secrets.set(id, secret);
     const old = this.state.members[id];
-    const member: Member = { id, name: opts.name.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 30) || old?.name || (isHost ? 'Host' : 'Guest'), role: old?.role ?? role, online: true, verified: !!account };
+    const member: Member = { id, name: tidy(opts.name, 30) || old?.name || (isHost ? 'Host' : 'Guest'), role: old?.role ?? role, online: true, verified: !!account };
     if (isHost) member.role = 'host';
     const conn: Connection = { member: id, ...link };
     this.emit({ t: 'member', member });
@@ -247,11 +249,17 @@ export class Room {
         return this.emit({ t: 'thumb', by: me.id, up: intent.up }) as undefined;
       case 'settings': hostOnly(); return this.emit({ t: 'settings', settings: this.checkSettings(intent.patch) }) as undefined;
 
+      case 'rename': {
+        const name = tidy(intent.name, intent.what === 'room' ? 60 : 30) || refuse('It needs a name.');
+        if (intent.what !== 'room') return this.emit({ t: 'member', member: { ...me, name } }) as undefined;
+        hostOnly();
+        return this.emit({ t: 'name', name }) as undefined;
+      }
       case 'claimPlayer': hostOnly(); this.player = conn; this.announcePlayer(); if (this.state.next) this.emit({ t: 'next', id: null }); return;
       case 'advance': playerOnly(); return this.advance(intent) as undefined;
       case 'prepare':
         playerOnly();
-        if (intent.id !== null && queueOf(this.state)[0]?.id !== intent.id) refuse('The queue changed.');
+        if (intent.id !== null && queueOf(this.state).find((i) => !i.upload)?.id !== intent.id) refuse('The queue changed.');
         if (this.state.next !== intent.id) {
           this.checkOffer();
           this.emit({ t: 'next', id: intent.id });

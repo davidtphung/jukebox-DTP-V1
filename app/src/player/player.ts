@@ -30,6 +30,9 @@ export interface PlayerDeps {
   onLeave?(track: Track): void;
 }
 
+/** What this device can play next. A file still on its way waits its turn without holding up the room. */
+const upNext = (s: RoomState) => queueOf(s).find((i) => !i.upload) ?? null;
+
 /** Work on the way out starts this long before it's heard. */
 const LEAD = 14;
 
@@ -104,7 +107,7 @@ export class Player extends Store<PlayerView> {
     if (!s) return;
     this.wanted = true;
     if (s.now) return this.start(s.now, 0);
-    if (queueOf(s).length) return this.move('ended');
+    if (upNext(s)) return this.move('ended');
   }
 
   private async move(reason: 'ended' | 'skipped' | 'error') {
@@ -115,7 +118,7 @@ export class Player extends Store<PlayerView> {
       for (let n = 0; n < 4; n++) {
         const s = this.deps.room();
         if (!s) return;
-        const to = queueOf(s)[0] ?? null, from = s.now;
+        const to = upNext(s), from = s.now;
         const t = from && to ? planTransition(from.track, to.track, s.settings, this.can) : null;
         try { await this.deps.ask({ t: 'advance', from: from?.id ?? null, to: to?.id ?? null, reason }); } catch { await new Promise((r) => setTimeout(r, 150)); continue; }
         if (from) this.deps.onLeave?.(from.track);
@@ -176,10 +179,9 @@ export class Player extends Store<PlayerView> {
     if (!now || now.id !== this.on.id) return;
     const { position, duration } = this.head;
     if (!duration) return;
-    const to = queueOf(s)[0], settings = JSON.stringify([s.settings.transition, s.settings.blendBars]);
+    const to = upNext(s), settings = JSON.stringify([s.settings.transition, s.settings.blendBars]);
     if (this.lined && (this.lined.id !== to?.id || this.lined.settings !== settings) && !this.deps.blender.blending) this.unline();
     if (!to) return;
-    if (to.upload) return;
     const t = planTransition(now.track, to.track, s.settings, this.can);
     const overlap = t.mode !== 'cut' && now.track.source === 'local' && to.track.source === 'local';
     const out = t.mode === 'beatmatch' ? t.beat!.aStart : t.mode === 'fade' ? duration - s.fade : duration;
