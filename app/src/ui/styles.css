@@ -171,7 +171,8 @@ a.src { min-height: 24px; } a.src:hover { text-decoration: underline; }
 .bar { height: 6px; border-radius: 6px; background: var(--sunken); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--action); border-radius: 6px; transition: width 0.2s; }
 
 /* Start */
-.hero { display: grid; justify-items: center; align-content: center; min-height: calc(100dvh - 170px); padding: 24px 0; text-align: center; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; min-height: calc(100dvh - 170px); padding: 24px 0; text-align: center; }
 .hero h1 { font-size: clamp(2rem, 1.2rem + 3vw, 3rem); letter-spacing: -0.04em; line-height: 1.1; margin: 44px 0 14px; }
 .hero > p { color: var(--quiet); font-size: 1.0625rem; margin-bottom: 30px; }
 .hero .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
@@ -201,6 +202,10 @@ dialog[open] { animation: rise 0.32s var(--ease); } dialog[open]::backdrop { ani
 .qr { width: 196px; height: 196px; margin: 0 auto; background: #fff; padding: 12px; border-radius: 10px; } .qr svg { display: block; width: 100%; height: 100%; }
 
 /* iPod */
+.pod:has(.stage:not([hidden])) { display: grid; background: linear-gradient(var(--shell-1), var(--shell-2)); }
+.pod:has(.stage:not([hidden])) .ipod { background: none; }
+.pod .stage { position: sticky; top: 0; z-index: 5; margin: 0 auto; }
+@media (min-width: 1000px) { .pod:has(.stage:not([hidden])) { grid-template-columns: minmax(480px, 1.2fr) 1fr; align-items: center; padding-left: 24px; } .pod .stage { position: static; } }
 .ipod { min-height: 100dvh; display: grid; justify-items: center; align-content: center; gap: 32px; padding: 24px 12px; background: linear-gradient(var(--shell-1), var(--shell-2)); }
 .lcd { width: min(336px, 100%); height: 302px; border: 5px solid #101114; border-radius: 16px; background: var(--lcd); color: var(--lcd-text); overflow: hidden; display: flex; flex-direction: column; --quiet: var(--lcd-quiet); }
 .lcd header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 35px; padding: 0 12px; border-bottom: 1px solid var(--lcd-text); font-weight: 600; flex: none; }
@@ -244,7 +249,7 @@ dialog[open] { animation: rise 0.32s var(--ease); } dialog[open]::backdrop { ani
   .card { padding: 18px; }
 }
 .under { display: none; }
-@media (max-width: 360px) { .composer { padding-left: 14px; } .composer .btn span { display: none; } .into { flex-wrap: wrap; padding-block: 4px; } }
+@media (max-width: 360px) { .composer.tall .btn.chip { padding-inline: 10px; }  .composer { padding-left: 14px; } .composer:not(.tall) .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .into { flex-wrap: wrap; padding-block: 4px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

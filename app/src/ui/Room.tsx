@@ -68,6 +68,7 @@ function useAnnouncer(s: Session) {
 
 function Open({ s, page, config }: { s: Session; page: string; config: Config | null }) {
   const st = useRoomState(s), me = useMe(s), player = useRoom(s, (v) => v.player), [sheet, open] = useState<SheetName>(null), [letters, setLetters] = useState(localStorage.getItem('jukebox:letters') !== '0'), [dropping, setDropping] = useState(false), depth = useRef(0);
+  const trouble = useStore(s.player, (v) => v.trouble);
   const host = me.role === 'host', here = Object.values(st.members).filter((m) => m.online).length, video = player && st.now?.track.source === 'youtube', ipod = page === '/ipod', base = `/r/${s.client.id}`;
   useAnnouncer(s);
   useEffect(() => { document.title = st.now ? `${st.now.track.title}, ${st.name}` : `${st.name}, Jukebox DTP`; }, [st.now?.id, st.name]);
@@ -98,12 +99,12 @@ function Open({ s, page, config }: { s: Session; page: string; config: Config | 
   const title = page === '/render' ? 'Jukebox render' : page === '/settings' ? 'Room settings' : st.name;
   return <div className={`${ipod ? '' : 'app'} ${dropping ? 'dropping' : ''}`} {...files}>
     {ipod ? null : <Side s={s} page={page} />}
-    <main id="main" className={ipod ? '' : 'panel'} tabIndex={-1}>
+    <main id="main" className={ipod ? 'pod' : 'panel'} tabIndex={-1}>
       {ipod ? <h1 className="sr">{st.name}, iPod view</h1> : <div className="top">{page && <button className="icon-btn phone-only" aria-label="Back to the room" onClick={() => navigate(base)}><Icon name="chevron-left" /></button>}
         <div className="two grow row" style={{ gap: '0 12px' }}><h1 className="clip">{title}</h1>{!page && <span className="quiet small clip">{count(here, 'person', 'people')}, {host ? "you're hosting" : hostOf(st) === 'the host' ? 'you\'re a guest' : `${hostOf(st)} is hosting`}</span>}</div>
         <ThemeButton /><button className="btn line chip wide-only" onClick={() => open('invite')}><Icon name="user-plus" size={17} />Invite</button><button className="icon-btn phone-only" aria-label="People and pages" onClick={() => open('people')}><Icon name="users" /></button></div>}
       {/* YouTube's player has to stay on screen, in one piece, for as long as it plays. So it lives above every page. */}
-      <div className="stage" ref={s.setStage} hidden={!video} />
+      <div className="stage" ref={s.setStage} hidden={!video || !!trouble} />
       {ipod ? <IPod s={s} leave={() => navigate(base)} add={() => open('add')} /> : <div className="body"><Notices s={s} />
         {page === '/render' ? <Render s={s} /> : page === '/settings' ? <Settings s={s} config={config} letters={letters} setLetters={(v) => { localStorage.setItem('jukebox:letters', v ? '1' : '0'); setLetters(v); }} /> : <>
           <NowPlaying s={s} files={() => open('add')} demo={demo} />
