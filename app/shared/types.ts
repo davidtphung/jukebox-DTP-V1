@@ -107,6 +107,8 @@ export interface RoomState {
   votes: string[];
   /** Now and then a track is tried out of turn-order fit, so that logged sessions can teach us something. */
   trial: string | null;
+  /** Flow mode's weights, fixed by the server so an old tab can't sort the queue differently. */
+  weights: { key: number; tempo: number; energy: number };
   /** Seconds of volume fade for the next streaming transition. */
   fade: number;
   /** Members' verdicts on the transition into the current track. */

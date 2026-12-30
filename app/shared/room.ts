@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: RoomSettings = {
 
 export const emptyRoom = (id: string, name: string): RoomState => ({
   id, name, seq: 0, settings: DEFAULT_SETTINGS, members: {}, items: {}, now: null, next: null,
-  votes: [], trial: null, fade: TUNING.fadeSeconds, thumbs: {}, history: [], removed: [], spotifyReady: false,
+  votes: [], trial: null, weights: TUNING.weights, fade: TUNING.fadeSeconds, thumbs: {}, history: [], removed: [], spotifyReady: false,
 });
 
 const without = <T>(o: Record<string, T>, ids: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !ids.includes(k)));

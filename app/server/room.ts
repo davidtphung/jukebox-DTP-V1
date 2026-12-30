@@ -69,7 +69,7 @@ export class Room {
     this.touched = this.now();
     this.hostToken = saved?.hostToken ?? token(24);
     this.state = saved
-      ? { ...saved.state, settings: { ...DEFAULT_SETTINGS, ...saved.state.settings }, members: Object.fromEntries(Object.entries(saved.state.members).map(([k, m]) => [k, { ...m, online: false }])), spotifyReady: false }
+      ? { ...saved.state, settings: { ...DEFAULT_SETTINGS, ...saved.state.settings }, members: Object.fromEntries(Object.entries(saved.state.members).map(([k, m]) => [k, { ...m, online: false }])), weights: TUNING.weights, fade: TUNING.fadeSeconds, trial: null, spotifyReady: false }
       : emptyRoom(token(), name.trim().slice(0, 60) || 'Jukebox');
     if (saved) {
       this.secrets = new Map(saved.secrets);

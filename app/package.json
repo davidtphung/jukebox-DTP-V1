@@ -13,7 +13,11 @@
     "start": "node server/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "loop:propose": "node loop/propose.ts",
+    "loop:guard": "node loop/guard.ts",
+    "loop:rollback": "node loop/rollback.ts",
+    "postloop:rollback": "vite build"
   },
   "dependencies": {
     "essentia.js": "^0.1.3",

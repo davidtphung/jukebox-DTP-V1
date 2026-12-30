@@ -1,4 +1,4 @@
-import { compatibility, pickBest } from './scoring.ts';
+import { compatibility, pickBest, type Weights } from './scoring.ts';
 import type { QueueItem, RoomState, SequenceMode, SharedAnalysis } from './types.ts';
 
 /**
@@ -8,7 +8,7 @@ import type { QueueItem, RoomState, SequenceMode, SharedAnalysis } from './types
  * owed a turn comes next, so a better key match can never cost someone their turn.
  */
 export function sequence(items: QueueItem[], opts: {
-  mode: SequenceMode; next?: string | null; now?: QueueItem | null; trial?: string | null;
+  mode: SequenceMode; next?: string | null; now?: QueueItem | null; trial?: string | null; weights?: Weights;
 }): QueueItem[] {
   const live = items.filter((i) => i.status === 'queued');
   const locked = live.filter((i) => i.id === opts.next);
@@ -34,7 +34,7 @@ export function sequence(items: QueueItem[], opts: {
       let pick = choices[0]!;
       if (opts.mode === 'flow' && previous) {
         const trial = out.length === ahead ? choices.find((i) => i.id === opts.trial) : undefined;
-        pick = trial ?? choices[pickBest(choices.map((i) => compatibility(previous, i.track.analysis)))]!;
+        pick = trial ?? choices[pickBest(choices.map((i) => compatibility(previous, i.track.analysis)), opts.weights)]!;
       }
       out.push(pick);
       previous = pick.track.analysis ?? previous;
@@ -46,7 +46,7 @@ export function sequence(items: QueueItem[], opts: {
   return out;
 }
 
-export const queueOf = (s: RoomState) => sequence(Object.values(s.items), { mode: s.settings.mode, next: s.next, now: s.now, trial: s.trial });
+export const queueOf = (s: RoomState) => sequence(Object.values(s.items), { mode: s.settings.mode, next: s.next, now: s.now, trial: s.trial, weights: s.weights });
 
 /** Every track flow mode may pick from for the very next slot. Empty when the choice is not flow mode's to make. */
 export function flowChoices(s: RoomState): QueueItem[] {

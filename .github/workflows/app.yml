@@ -1,0 +1,28 @@
+name: app
+on:
+  pull_request:
+    paths: ['app/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+  # Pull requests from the improvement loop are held to its fence, using the main branch's copy of the
+  # fence so a proposal can't move it. Merging still takes a person.
+  loop-fence:
+    if: startsWith(github.head_ref, 'loop/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.event.pull_request.base.sha }}', fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node app/loop/guard.ts ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }}
