@@ -220,6 +220,15 @@ def save_samples(model, device, hps, sample_hps):
                   offset=offset,
                   ),
              ]
+    # Optional: --artist, --genre and --lyrics replace the examples above, so a style can be chosen from the command line.
+    if sample_hps.get('artist') or sample_hps.get('genre') or sample_hps.get('lyrics'):
+        metas = [dict(artist=sample_hps.artist or 'unknown',
+                      genre=sample_hps.genre or 'unknown',
+                      # A single space, because the alignment page for the lyrics models can't draw an empty text.
+                      lyrics=sample_hps.lyrics or ' ',
+                      total_length=total_length,
+                      offset=offset,
+                      )]
     while len(metas) < hps.n_samples:
         metas.extend(metas)
     metas = metas[:hps.n_samples]
@@ -266,11 +275,12 @@ def save_samples(model, device, hps, sample_hps):
         raise ValueError(f'Unknown sample mode {sample_hps.mode}.')
 
 
-def run(model, mode='ancestral', codes_file=None, audio_file=None, prompt_length_in_seconds=None, port=29500, **kwargs):
+def run(model, mode='ancestral', codes_file=None, audio_file=None, prompt_length_in_seconds=None, port=29500, artist=None, genre=None, lyrics=None, **kwargs):
     from jukebox.utils.dist_utils import setup_dist_from_mpi
     rank, local_rank, device = setup_dist_from_mpi(port=port)
     hps = Hyperparams(**kwargs)
-    sample_hps = Hyperparams(dict(mode=mode, codes_file=codes_file, audio_file=audio_file, prompt_length_in_seconds=prompt_length_in_seconds))
+    sample_hps = Hyperparams(dict(mode=mode, codes_file=codes_file, audio_file=audio_file, prompt_length_in_seconds=prompt_length_in_seconds,
+                                  artist=artist, genre=genre, lyrics=lyrics))
 
     with t.no_grad():
         save_samples(model, device, hps, sample_hps)

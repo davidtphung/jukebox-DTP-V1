@@ -38,12 +38,12 @@ export const quote = (s: string) => (/^[\w./:=,@%+-]+$/.test(s) ? s : `'${s.repl
 export const fileName = (title: string, from: number) => `${title.normalize('NFKD').replace(/[^\w -]/g, '').replace(/^[\s-]+/, '').trim().replace(/\s+/g, '-').slice(0, 40).toLowerCase() || 'song'}-${Math.round(from)}s.wav`;
 
 /**
- * Jukebox reads its prompt from the start of the file, so the file holds exactly the 12 seconds to
+ * The 5b model, because no lyrics are given. Jukebox reads its prompt from the start of the file, so the file holds exactly the 12 seconds to
  * continue from. Its sample length counts the prompt too.
  */
 export function buildCommand(o: { title: string; from: number; seconds: number; genre: string; artist: string }): string {
   const file = fileName(o.title, o.from);
-  return ['python', 'jukebox/sample.py', '--model=5b_lyrics', `--name=${file.replace(/\.wav$/, '')}`, '--levels=3', '--mode=primed', `--audio_file=${file}`, `--prompt_length_in_seconds=${PROMPT_SECONDS}`,
+  return ['python', 'jukebox/sample.py', '--model=5b', `--name=${file.replace(/\.wav$/, '')}`, '--levels=3', '--mode=primed', `--audio_file=${file}`, `--prompt_length_in_seconds=${PROMPT_SECONDS}`,
     `--sample_length_in_seconds=${PROMPT_SECONDS + o.seconds}`, '--total_sample_length_in_seconds=180', '--sr=44100', '--n_samples=3', '--hop_fraction=0.5,0.5,0.125', `--artist=${o.artist}`, `--genre=${o.genre}`].map(quote).join(' ');
 }
 
