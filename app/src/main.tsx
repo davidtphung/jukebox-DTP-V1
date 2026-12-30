@@ -1,3 +1,4 @@
+import './root.ts'; // First: it puts the address right before anything reads it.
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App.tsx';
 import './ui/styles.css';

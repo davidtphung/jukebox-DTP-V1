@@ -5,6 +5,7 @@ import { useStore } from '../store.ts';
 import { link } from './hooks.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { openRoom } from './Start.tsx';
+import { HOME } from '../root.ts';
 
 export function People({ s }: { s: Session }) {
   const st = useStore(s.client, (v) => v.state)!, you = useStore(s.client, (v) => v.you), q = queueOf(st);
@@ -20,7 +21,7 @@ export function Nav({ base, room, page }: { base: string; room: boolean; page: s
 export function Side({ s, page }: { s: Session | null; page: string }) {
   const base = s ? `/r/${s.client.id}` : '';
   return <aside className="side" aria-label="Rooms and pages"><a className="brand" {...link(base || '/')} aria-label={s ? 'DTP SONICS, back to the room' : 'DTP SONICS'}><Icon name="disc-3" size={22} />DTP SONICS</a>
-    <button className="btn line new" onClick={() => (s ? window.open(import.meta.env.BASE_URL, '_blank', 'noopener') : void openRoom(null))}><Icon name="plus" />New room</button>
+    <button className="btn line new" onClick={() => (s ? window.open(HOME, '_blank', 'noopener') : void openRoom(null))}><Icon name="plus" />New room</button>
     {s ? <><h2>In the room</h2><People s={s} /></> : <div className="people" />}
     <Nav base={base} room={!!s} page={page} /><Credit /></aside>;
 }

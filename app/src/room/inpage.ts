@@ -2,6 +2,7 @@ import type { ServerMessage } from '../../shared/protocol.ts';
 import { resolveYouTube } from '../../server/resolve.ts';
 import { Refusal, Room, type Connection } from '../../server/room.ts';
 import type { Reply, Socket } from './net.ts';
+import { ROOT } from '../root.ts';
 
 /**
  * The room server, inside the browser. Only in the review copy, where there is no server to run it.
@@ -47,7 +48,7 @@ const asked = new Map<string, (a: Answer) => void>(), far = new Map<string, Sock
 const reply = (a: Answer): Reply => ({ ok: a.status < 300, status: a.status, json: async () => a.body, blob: async () => a.blob! });
 
 export async function api(path: string, init: RequestInit): Promise<Reply> {
-  if (path === '/api/config') return reply({ status: 200, body: { shareBase: location.origin + import.meta.env.BASE_URL.replace(/\/$/, ''), reachable: false, youtubeKey: false, spotifyClientId: '', googleClientId: '', preview: true } });
+  if (path === '/api/config') return reply({ status: 200, body: { shareBase: location.origin + ROOT, reachable: false, youtubeKey: false, spotifyClientId: '', googleClientId: '', preview: true } });
   if (path === '/api/rooms') {
     const r = new Room(String(JSON.parse(String(init.body ?? '{}')).name ?? ''), deps);
     rooms.set(r.state.id, r); save(r); await hold(r.state.id);

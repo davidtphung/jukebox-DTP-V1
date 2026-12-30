@@ -38,8 +38,8 @@ const review = (): Plugin => ({
 });
 
 export default defineConfig(({ mode }) => ({
-  // GitHub Pages serves a repository from a folder with its name.
-  base: mode === 'review' ? '/jukebox-DTP-V1/' : '/',
+  // The review copy runs in a folder or at the top of a domain. See src/root.ts.
+  base: mode === 'review' ? './' : '/',
   plugins: [react(), rooms(), ...(mode === 'review' ? [review()] : [])],
   server: { host: env.host, port: env.port, strictPort: true },
   worker: { format: 'es', rollupOptions: { output: { entryFileNames: 'assets/[name]-[hash].js' } } },

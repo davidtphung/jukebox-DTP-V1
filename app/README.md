@@ -13,7 +13,7 @@ Mockups and accessibility notes: [Figma](https://www.figma.com/design/tWc7LAWsEj
 
 **Review copy:** https://davidtphung.github.io/jukebox-DTP-V1/
 
-It runs entirely in the browser: demo songs, your own files, YouTube videos, blends, Cover Flow, the iPod and the settings all work. Press **Invite**, then **Open the guest's side**, to see both halves of a room in two tabs. Guests on phones, Spotify, playlists and sign-in need the server below. `npm run build:review` rebuilds it into `docs/`.
+It runs entirely in the browser: demo songs, your own files, YouTube videos, blends, Cover Flow, the iPod and the settings all work. Press **Invite**, then **Open the guest's side**, to see both halves of a room in two tabs. Guests on phones, Spotify, playlists and sign-in need the server below. `npm run build:review` rebuilds it into `docs/`. The same files work in a folder or at the top of a domain, so GitHub Pages can serve them at either.
 
 ## Start it
 

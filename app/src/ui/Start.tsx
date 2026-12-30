@@ -7,6 +7,7 @@ import { AddSheet, Composer, MixSheet, Reading } from './AddSongs.tsx';
 import { Credit, DottedRecord, Sheet, ThemeButton, toast } from './bits.tsx';
 import { navigate } from './hooks.ts';
 import { Side } from './Side.tsx';
+import { HOME } from '../root.ts';
 
 /** Songs picked on the start page, handed to the room as soon as it opens. */
 export const carried: { room: string; add: Added | null } = { room: '', add: null };
@@ -32,7 +33,7 @@ export function Start() {
   const add = async (a: Added | null, page?: string) => { setBusy(true); const ok = await openRoom(a, page); setBusy(false); return ok; };
   const drop = (e: React.DragEvent) => { e.preventDefault(); void library.readDrop(e.dataTransfer).then((r) => { if (r.tracks.length) void add({ tracks: r.tracks }); else toast('There were no songs in there.'); }); };
   return <div className="app" onDragOver={(e) => e.preventDefault()} onDrop={drop}><Side s={null} page="" />
-    <main id="main" className="panel" tabIndex={-1}><div className="top"><a className="brand phone-only" href={import.meta.env.BASE_URL}>DTP SONICS</a><span className="grow" /><ThemeButton /></div>
+    <main id="main" className="panel" tabIndex={-1}><div className="top"><a className="brand phone-only" href={HOME}>DTP SONICS</a><span className="grow" /><ThemeButton /></div>
       <div className="body hero"><DottedRecord /><h1>Everyone's music, one set</h1><p>Add a song to start a room. This device plays, everyone else adds from their phone.</p>
         <Composer tall busy={busy} add={add} files={() => open('files')} demo={() => void library.demoTracks().then((tracks) => add({ tracks }))} />
         <div style={{ width: 'min(760px, 100%)', marginTop: 12 }}><Reading /></div>

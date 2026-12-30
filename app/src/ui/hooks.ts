@@ -6,6 +6,7 @@ import type { RoomView } from '../room/client.ts';
 import type { Session } from '../session.ts';
 import { useStore } from '../store.ts';
 import { attempt, spoken, toast } from './bits.tsx';
+import { ROOT } from '../root.ts';
 
 export const useRoom = <S,>(s: Session, pick: (v: RoomView) => S) => useStore(s.client, pick);
 /** The room itself. Only used below the point where it has arrived. */
@@ -51,8 +52,7 @@ export function removeSong(s: Session, i: QueueItem) {
 export const ordinal = (n: number) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n - 1] ?? `number ${n}`;
 export { spoken };
 
-/** The app can live in a folder, as it does on GitHub Pages. Everything else thinks in plain paths. */
-const ROOT = import.meta.env.BASE_URL.replace(/\/$/, '');
+/** The app can live in a folder. Everything else thinks in plain paths. */
 export const here = () => location.pathname.slice(ROOT.length) || '/';
 export function navigate(path: string, replace = false) { history[replace ? 'replaceState' : 'pushState'](null, '', ROOT + path); dispatchEvent(new PopStateEvent('popstate')); }
 export function link(path: string) { return { href: ROOT + path, onClick: (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); navigate(path); } }; }
