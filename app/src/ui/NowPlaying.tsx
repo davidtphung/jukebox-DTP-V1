@@ -55,21 +55,22 @@ export function Votes({ s }: { s: Session }) {
 type Act = { label: string; run?(): void; href?: string };
 /** What went wrong with the song that's on, and what can be done about it. */
 function TroubleCard({ s }: { s: Session }) {
-  const trouble = useStore(s.player, (v) => v.trouble), now = useRoomState(s).now;
+  const trouble = useStore(s.player, (v) => v.trouble), now = useRoomState(s).now, soon = useQueue(s).some((l) => !l.item.upload) ? ' The next song starts in a moment.' : '';
   if (!trouble || !now) return null;
   const title = now.track.title, skip: Act = { label: 'Skip it', run: () => void s.player.skip() }, retry = () => s.player.retry();
   const connect = () => void s.spotify.auth.begin(here());
   const all: Record<TroubleKind, [IconName, string, string, Act[]]> = {
     permission: ['folder-open', 'Open your music folder again?', `Your browser asks each time you come back. ${title} is in a folder on this device.`, [{ label: 'Open folder', run: () => void library.unlock().then((ok) => { if (ok) { s.hearAgain(); retry(); } }) }, skip]],
     denied: ['lock', 'Folder access is off', 'Your browser said no to that folder. You can still pick files one at a time.', [skip]],
-    missing: ['file-headphone', 'This file has gone', `${title} was moved, or was picked before this page was reloaded. The next song starts in a moment.`, [skip]],
+    missing: ['file-headphone', 'This file has gone', `${title} was moved, or was picked before this page was reloaded.${soon}`, [skip]],
     unreadable: ['file-headphone', "This file won't play", `${title} isn't a kind this browser can open. MP3, M4A, FLAC, OGG and WAV work.`, [skip]],
     'not-connected': ['disc-3', 'Connect Spotify to play this', `${title} is on Spotify. It plays through your own account, on this device.`, [{ label: 'Connect Spotify', run: connect }, skip]],
     'signed-out': ['triangle-alert', 'Spotify signed you out', 'Sign in again and this song carries on.', [{ label: 'Sign in again', run: connect }, skip]],
     premium: ['lock', 'This needs Spotify Premium', 'Spotify only lets Premium accounts play in other apps. Your other songs still work.', [skip, { label: 'Switch account', run: () => { s.spotify.disconnect(); connect(); } }]],
-    unplayable: ['triangle-alert', "That song wouldn't play", `${title} isn't available right now. The next song starts in a moment.`, [skip]],
-    'youtube-blocked': ['square-play', "The owner doesn't allow this here", 'This video only plays on YouTube itself. The next song starts in a moment.', [skip, { label: 'Open on YouTube', href: now.track.link }]],
-    'youtube-gone': ['square-play', 'This video is gone', 'It was removed or made private. The next song starts in a moment.', [skip]],
+    unplayable: ['triangle-alert', "That song wouldn't play", `${title} isn't available right now.${soon}`, [skip]],
+    // YouTube gives one answer for both, so this can't say which it was.
+    'youtube-blocked': ['square-play', "YouTube won't play this here", `Its owner may keep it on YouTube, or YouTube wants you to sign in there first.${soon}`, [{ label: 'Try again', run: retry }, skip, { label: 'Open on YouTube', href: now.track.link }]],
+    'youtube-gone': ['square-play', 'This video is gone', `It was removed or made private.${soon}`, [skip]],
     offline: ['wifi-off', "Can't reach the player", 'The connection dropped before this song could load.', [{ label: 'Try again', run: retry }, skip]],
   };
   const [icon, head, text, acts] = all[trouble.kind];

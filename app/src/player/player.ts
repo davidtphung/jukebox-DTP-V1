@@ -164,8 +164,10 @@ export class Player extends Store<PlayerView> {
     this.set({ status: 'trouble', trouble: t });
     this.report(true);
     // Things only a person can fix wait for them. A song that can't play doesn't hold up the room.
-    if (['unplayable', 'unreadable', 'missing', 'youtube-blocked', 'youtube-gone'].includes(t.kind)) this.skipping = setTimeout(() => void this.move('error'), 6000);
+    if (['unplayable', 'unreadable', 'missing', 'youtube-blocked', 'youtube-gone'].includes(t.kind)) this.skipping = setTimeout(() => this.leave(), 6000);
   }
+  /** Moves past a song that can't play once there's something to move on to. Until then it stays, so it can be tried again. */
+  private leave() { const s = this.deps.room(); if (s && upNext(s)) void this.move('error'); else this.skipping = setTimeout(() => this.leave(), 1000); }
 
   // ------------------------------------------------------------- the way out
 

@@ -11,9 +11,9 @@ Mockups and accessibility notes: [Figma](https://www.figma.com/design/tWc7LAWsEj
 
 ## Try it
 
-**Review copy:** https://davidtphung.github.io/jukebox-DTP-V1/
+**Live:** https://sere.davidtphung.com/jukebox-DTP-V1/
 
-It runs entirely in the browser: demo songs, your own files, YouTube videos and playlists, blends, Cover Flow, the iPod and the settings all work. Press **Invite**, then **Open the guest's side**, to see both halves of a room in two tabs. Guests on phones, Spotify and sign-in need the server below. `npm run build:review` rebuilds it into `docs/`. The same files work in a folder or at the top of a domain, so GitHub Pages can serve them at either. If another site should show it without holding the files, `node scripts/page.ts <commit> <folder>` writes a folder of about 3 KB that loads the rest from this repository through jsDelivr.
+This copy runs entirely in the browser: demo songs, your own files, YouTube videos and playlists, blends, Cover Flow, the iPod and the settings all work. Press **Invite**, then **Open the guest's side**, to see both halves of a room in two tabs. Guests on phones, Spotify and sign-in need the server below. `npm run build:review` rebuilds it into `docs/`. The same files work in a folder or at the top of a domain, so GitHub Pages can serve them at either. If another site should show it without holding the files, `node scripts/page.ts <commit> <folder>` writes a folder of about 3 KB that loads the rest from this repository through jsDelivr. That's how the live address works: the folder is `jukebox-DTP-V1` in [davidtphung.github.io](https://github.com/davidtphung/davidtphung.github.io), pinned to one commit here. To update it, push here, write the folder again with the new commit, and push it there with `[skip ci]` in the message, so the other project's job doesn't run.
 
 ## Start it
 

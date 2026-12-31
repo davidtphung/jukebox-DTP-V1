@@ -113,6 +113,17 @@ describe('trouble', () => {
     expect(state.now?.track.title).toBe('two');
     expect(asked.find((i) => i.t === 'advance' && i.reason === 'error')).toBeTruthy();
   });
+  it('keeps a song that cannot play while nothing else is waiting, so it can be tried again', async () => {
+    sources.youtube.broken = new Trouble('youtube-blocked');
+    add(song('one', 'youtube'));
+    player.play(); await wait(30);
+    expect([state.now?.track.title, player.value.status]).toEqual(['one', 'trouble']);
+    sources.youtube.broken = null; player.retry(); await wait(10);
+    expect([state.now?.track.title, player.value.status]).toEqual(['one', 'playing']);
+    sources.youtube.broken = new Trouble('youtube-blocked'); player.retry(); await wait(10);
+    add(song('two', 'local')); await wait(2);
+    expect([state.now?.track.title, player.value.status]).toEqual(['two', 'playing']);
+  });
   it('waits for a person when only a person can fix it', async () => {
     sources.local.broken = new Trouble('permission');
     add(song('one', 'local'), song('two', 'local'));

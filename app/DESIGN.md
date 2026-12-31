@@ -79,6 +79,7 @@ Say what happened, say what still works, and offer the way out.
 | File too big | That file is larger than 120 MB. |
 | Old or wrong link | That room has closed, or the link is wrong. |
 | Private or empty playlist | YouTube wouldn't open that playlist. It may be private or empty. |
+| YouTube refuses a video | YouTube won't play this here. Its owner may keep it on YouTube, or YouTube wants you to sign in there first. *Try again* |
 | A page that blocks other sites | YouTube and Spotify links can't open on this page. Your own files and the demo songs work. *Open the full site* |
 | Song removed | A message with *Undo*, and it stays in Recently removed |
 

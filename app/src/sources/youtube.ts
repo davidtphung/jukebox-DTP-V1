@@ -81,7 +81,7 @@ export class YouTubeSource implements Source {
           events: {
             onReady: () => ok(),
             onStateChange: (e: { data: number }) => { if (e.data === 0) this.events.ended(); },
-            onError: (e: { data: number }) => { ok(); this.events.trouble(new Trouble(e.data === 101 || e.data === 150 ? 'youtube-blocked' : 'youtube-gone')); },
+            onError: (e: { data: number }) => { ok(); this.events.trouble(new Trouble(e.data === 101 || e.data === 150 ? 'youtube-blocked' : e.data === 100 ? 'youtube-gone' : 'unplayable')); },
           },
         });
       });
