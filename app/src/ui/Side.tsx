@@ -1,4 +1,5 @@
 import { Credit } from './bits.tsx';
+import { Lockup } from './brand.tsx';
 import type { Session } from '../session.ts';
 import { queueOf } from '../../shared/sequencer.ts';
 import { useStore } from '../store.ts';
@@ -20,7 +21,7 @@ export function Nav({ base, room, page }: { base: string; room: boolean; page: s
 
 export function Side({ s, page }: { s: Session | null; page: string }) {
   const base = s ? `/r/${s.client.id}` : '';
-  return <aside className="side" aria-label="Rooms and pages"><a className="brand" {...link(base || '/')} aria-label={s ? 'DTP SONICS, back to the room' : 'DTP SONICS'}><Icon name="disc-3" size={22} />DTP SONICS</a>
+  return <aside className="side" aria-label="Rooms and pages"><a className="brand" {...link(base || '/')} aria-label={s ? 'Marble, back to the room' : 'Marble'}><Lockup /></a>
     <button className="btn line new" onClick={() => (s ? window.open(HOME, '_blank', 'noopener') : void openRoom(null))}><Icon name="plus" />New room</button>
     {s ? <><h2>In the room</h2><People s={s} /></> : <div className="people" />}
     <Nav base={base} room={!!s} page={page} /><Credit /></aside>;

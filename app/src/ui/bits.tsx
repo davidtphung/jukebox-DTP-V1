@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { coverArt } from '../../shared/art.ts';
 import type { SourceId, Track } from '../../shared/types.ts';
 import { library } from '../session.ts';
@@ -68,22 +68,6 @@ export function Art({ track, className = '' }: { track: Track; className?: strin
   return <img className={`art ${track.source === 'spotify' ? 'whole' : ''} ${className}`} src={src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setLost(track.art)} />;
 }
 export const facts = (t: Track) => t.analysis ? [t.analysis.camelot || 'Key unknown', t.analysis.beatConfidence >= 0.35 ? `${Math.round(t.analysis.bpm)} BPM` : 'no steady beat'].join(', ') : 'Unknown';
-
-/** A record drawn in dots. Turns only while music plays. */
-export function DottedRecord({ on }: { on?: boolean }) {
-  const dots = useMemo(() => {
-    const out: ReactNode[] = [];
-    for (let ring = 0; ring < 14; ring++) {
-      const r = 26 + ring * 5.2, n = Math.round(r * 0.9);
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * 2 * Math.PI + ring * 0.12, light = Math.max(0, Math.cos(2 * (a + 0.75))) ** 2;
-        out.push(<circle key={`${ring}.${i}`} cx={(100 + r * Math.cos(a)).toFixed(1)} cy={(100 + r * Math.sin(a)).toFixed(1)} r={(0.45 + light * 0.75).toFixed(2)} opacity={(0.3 + light * 0.7).toFixed(2)} />);
-      }
-    }
-    return out;
-  }, []);
-  return <svg className={`record ${on ? 'on' : ''}`} viewBox="0 0 200 200" fill="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="none" stroke="var(--line)" /><circle cx="100" cy="100" r="2.4" />{dots}</svg>;
-}
 
 // ------------------------------------------------------------- controls
 

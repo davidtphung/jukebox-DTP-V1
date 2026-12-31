@@ -19,7 +19,7 @@ export function App() {
   const [path, set] = useState(here), [config, setConfig] = useState<Config | null>(null);
   useEffect(() => { const f = () => set(here()); addEventListener('popstate', f); void load().then(setConfig); return () => removeEventListener('popstate', f); }, []);
   const room = /^\/r\/([\w-]+)(\/(?:ipod|render|settings))?\/?$/.exec(path);
-  useEffect(() => { if (!room) document.title = path === '/render' ? 'Jukebox render, DTP SONICS' : 'DTP SONICS'; }, [path]);
+  useEffect(() => { if (!room) document.title = path === '/render' ? 'Jukebox render, Marble' : 'Marble'; }, [path]);
   return <><a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the music</a>
     {room ? <Room key={room[1]} id={room[1]!} page={room[2] ?? ''} config={config} />
       : path === '/callback' ? config && <Callback config={config} />

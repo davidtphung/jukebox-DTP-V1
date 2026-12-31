@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TroubleKind } from '../sources/source.ts';
 import { library, type Session } from '../session.ts';
 import { useStore } from '../store.ts';
-import { Art, attempt, clock, DottedRecord, SourceBadge, spoken, State } from './bits.tsx';
+import { Art, attempt, clock, SourceBadge, spoken, State } from './bits.tsx';
+import { DottedMarble } from './brand.tsx';
 import { CoverFlow, type FlowSong } from './CoverFlow.tsx';
 import { here, hostOf, useHead, useMe, useQueue, useRoom, useRoomState } from './hooks.ts';
 import { Icon, type IconName } from './icons.tsx';
@@ -85,7 +86,7 @@ export function NowPlaying({ s, files, demo }: { s: Session; files(): void; demo
   useEffect(() => () => clearTimeout(idle.current), []);
   const song = songs[Math.min(at, songs.length - 1)], video = player && st.now?.track.source === 'youtube';
 
-  if (!song) return <><div style={{ paddingTop: 20 }}><DottedRecord on={playing} /></div><State icon="list-music" title="Nothing playing yet" acts={[{ label: 'Try the demo songs', run: demo }, { label: 'Choose files', run: files }]}>Paste a link, choose files, or try the demo songs.</State></>;
+  if (!song) return <><div style={{ paddingTop: 20 }}><DottedMarble on={playing} /></div><State icon="list-music" title="Nothing playing yet" acts={[{ label: 'Try the demo songs', run: demo }, { label: 'Choose files', run: files }]}>Paste a link, choose files, or try the demo songs.</State></>;
   return <>
     {player && trouble ? <TroubleCard s={s} /> : <>
       {!host && st.now && <div className="phone-only" style={{ width: '100%', placeItems: 'stretch' }}><div className="row" style={{ padding: '8px 0 12px' }}><span style={{ width: 72, height: 72, flex: 'none' }}><Art track={st.now.track} className="small-art" /></span>

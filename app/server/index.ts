@@ -38,6 +38,6 @@ const server = createServer((req, res) => void rooms.http(req, res, () => {
 rooms.attach(server);
 server.listen(env.port, env.host, () => {
   const c = publicConfig();
-  console.log(`\n  DTP SONICS    http://127.0.0.1:${env.port}`);
+  console.log(`\n  Marble    http://127.0.0.1:${env.port}`);
   console.log(c.reachable ? `  For guests     ${c.shareBase}\n` : '  Only this computer can open it. Set HOST=0.0.0.0 to let guests on your network join.\n');
 });

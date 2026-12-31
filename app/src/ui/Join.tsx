@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Config } from '../../shared/protocol.ts';
 import { loadScript } from '../sources/source.ts';
-import { DottedRecord } from './bits.tsx';
+import { DottedMarble } from './brand.tsx';
 
 /** Asks for a name, and a Google sign-in when the host wants one. */
 export function Join({ room, host, config, needsSignIn, enter }: { room: string; host: boolean; config: Config | null; needsSignIn: boolean; enter(name: string, idToken?: string): void }) {
@@ -16,7 +16,7 @@ export function Join({ room, host, config, needsSignIn, enter }: { room: string;
       g.renderButton(google.current, { type: 'standard', shape: 'pill', size: 'large' });
     }).catch(() => fail("Google's sign-in couldn't load. Check your connection and reload."));
   }, [needsSignIn, config]);
-  return <main id="main" className="hero" style={{ minHeight: '100dvh', padding: 24 }}><div><DottedRecord /></div><h1>{room || 'Join the room'}</h1><p>{host ? 'This device plays the music. Everyone else adds from theirs.' : 'Add songs from here. They play on the host’s device.'}</p>
+  return <main id="main" className="hero" style={{ minHeight: '100dvh', padding: 24 }}><div><DottedMarble /></div><h1>{room || 'Join the room'}</h1><p>{host ? 'This device plays the music. Everyone else adds from theirs.' : 'Add songs from here. They play on the host’s device.'}</p>
     <form style={{ display: 'grid', gap: 14, width: 'min(340px, 100%)', textAlign: 'left' }} onSubmit={(e) => { e.preventDefault(); if (!needsSignIn) go(); }}>
       <label className="over">Your name<input id="name" className="field" autoFocus maxLength={30} autoComplete="given-name" value={name} aria-describedby={error ? 'name-error' : undefined} aria-invalid={!!error} onChange={(e) => { set(e.target.value); fail(''); }} /></label>
       {error && <p id="name-error" role="alert" className="small" style={{ color: 'var(--bad)' }}>{error}</p>}

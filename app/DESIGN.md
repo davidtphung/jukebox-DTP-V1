@@ -1,10 +1,26 @@
 # Design
 
-How DTP SONICS looks, moves and answers back. The numbers here are read from the code, so if one of them changes in `src/ui`, change it here too. The same rules are drawn in the [Figma file](https://www.figma.com/design/tWc7LAWsEjN34G16GriFUs), with screens in light and dark, components, motion and a prototype.
+How Marble looks, moves and answers back. The numbers here are read from the code, so if one of them changes in `src/ui`, change it here too. The same rules are drawn in the [Figma file](https://www.figma.com/design/tWc7LAWsEjN34G16GriFUs), with screens in light and dark, components, motion and a prototype.
 
 ## The idea
 
 One room, one set. Someone plays the music, everyone else adds to it, and songs run into each other. Every view has one main button. Black, white and one accent colour, so the covers are the only loud thing on the page.
+
+## Name and logo
+
+**Marble.** A marbled record is pressed from two or more colours melted together, and no two come out alike. That's what a blend is. In a sentence it's Marble, with a capital. Only the logo is all lowercase.
+
+The drawing is one ribbon and two caps on a ball that leans 23.4 degrees, the same as Earth. The outlines are in `src/ui/brand.tsx`, and the lettering is Outfit SemiBold, which is free to use under the SIL Open Font License. Files for other places are in [`brand/`](brand).
+
+| | |
+| --- | --- |
+| Marble and name | The usual form, wherever there's room. No smaller than 20 px tall |
+| Marble alone | App icon, browser tab, profile picture. No smaller than 16 px |
+| Space around it | Half a marble on every side. No text, edge or other logo inside that |
+| Colour | Black on white (19.8 to 1) or white on black (21 to 1). White also works on the accent blue (5.8 to 1) |
+| On a cover or photo | The white one, and only where the picture is dark behind it |
+
+Please don't stand it upright, outline it, stretch it or put it in a box of its own inside the app. The app never colours the logo, because the covers are the only loud thing on the page.
 
 ## How people move through it
 
@@ -28,11 +44,11 @@ One curve for things that arrive: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts fa
 | Menu | Fades in over 120 ms |
 | Message | Rises in 300 ms, stays 5 seconds, or 8 with Undo, and waits while you point at it |
 | Cover Flow | A spring, stiffness 260 and damping 30, that settles in about a third of a second |
-| Record | One turn every 40 seconds, only while music plays |
+| Dotted marble | One turn every 40 seconds, only while music plays |
 
 Covers at the side turn 60 degrees and sit 170 px back. Spotify covers stay flat and whole, because Spotify asks for its artwork to be left alone.
 
-**Reduce Motion** flattens the covers, stops the record and makes everything else instant. Nothing is only said through movement.
+**Reduce Motion** flattens the covers, stops the marble and makes everything else instant. Nothing is only said through movement.
 
 ## Touch, mouse and wheel
 

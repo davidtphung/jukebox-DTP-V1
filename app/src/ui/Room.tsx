@@ -75,7 +75,7 @@ function Open({ s, page, config }: { s: Session; page: string; config: Config | 
   const trouble = useStore(s.player, (v) => v.trouble);
   const host = me.role === 'host', here = Object.values(st.members).filter((m) => m.online).length, video = player && st.now?.track.source === 'youtube', ipod = page === '/ipod', base = `/r/${s.client.id}`;
   useAnnouncer(s);
-  useEffect(() => { document.title = st.now ? `${st.now.track.title}, ${st.name}` : `${st.name}, DTP SONICS`; }, [st.now?.id, st.name]);
+  useEffect(() => { document.title = st.now ? `${st.now.track.title}, ${st.name}` : `${st.name}, Marble`; }, [st.now?.id, st.name]);
   const add = async (a: Added): Promise<boolean> => {
     const had = new Set([st.now?.id, ...Object.keys(st.items)]), n = 'tracks' in a ? a.tracks.length : 0;
     const p = 'link' in a ? s.addLink(a.link).then((note) => {

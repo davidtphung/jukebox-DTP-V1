@@ -1,6 +1,6 @@
 # Bourdon: a music player for 2035 with no front
 
-*A concept by David T Phung. It stands beside DTP SONICS and doesn't replace it. "Bourdon" is a working name: the drone string under a hurdy-gurdy, the lowest bell in a tower, the note everything else stands on.*
+*A concept by David T Phung. It stands beside Marble and doesn't replace it. "Bourdon" is a working name: the drone string under a hurdy-gurdy, the lowest bell in a tower, the note everything else stands on.*
 
 **How to read the claims.** `[S]` has a source, listed at the end. `[A]` is my assumption or a target I chose, to be proved or killed by the prototype. `[2035]` is speculation about parts, licences or platforms that don't exist yet.
 

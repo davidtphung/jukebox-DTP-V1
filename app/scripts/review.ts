@@ -13,7 +13,7 @@ writeFileSync(join(to, '404.html'), `<!doctype html>
   <head>
     ${policy}
     <meta charset="utf-8" />
-    <title>DTP SONICS</title>
+    <title>Marble</title>
     <script src="/jukebox-DTP-V1/go.js"></script>
     <script src="/go.js"></script>
   </head>

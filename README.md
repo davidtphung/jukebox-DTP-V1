@@ -1,6 +1,6 @@
 **Status:** Archive (code is provided as-is, no updates expected)
 
-> **Looking for DTP SONICS, the shared jukebox app?** It lives in [`app/`](app/README.md). Everything below is OpenAI's original README.
+> **Looking for Marble, the shared jukebox app?** It lives in [`app/`](app/README.md). Everything below is OpenAI's original README.
 
 # Jukebox
 Code for "Jukebox: A Generative Model for Music"

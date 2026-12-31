@@ -131,7 +131,7 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
-# DTP SONICS app
+# Marble app
 app/node_modules/
 app/dist/
 app/dist-review/

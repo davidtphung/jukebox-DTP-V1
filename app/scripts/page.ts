@@ -22,5 +22,5 @@ page = page.replaceAll('"./assets/', `"${at}assets/`);
 if (page.includes('./assets/') || !page.includes(`${at}assets/index-`)) throw new Error('The page still looks for its files here.');
 mkdirSync(to, { recursive: true });
 writeFileSync(join(to, 'index.html'), page);
-for (const f of ['icon.svg', 'theme.js']) cpSync(join(docs, f), join(to, f));
+for (const f of ['icon.svg', 'touch.png', 'theme.js']) cpSync(join(docs, f), join(to, f));
 console.log(`Wrote ${to}, with its files at ${at}`);
