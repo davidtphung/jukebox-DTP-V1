@@ -19,7 +19,8 @@ const EARLY = 30;
 export interface Connection { member: string; send(m: ServerMessage): void; close(): void }
 
 export interface RoomDeps {
-  resolveYouTube(link: Extract<ReturnType<typeof parseLink>, { source: 'youtube' }>, max: number): Promise<Track[]>;
+  /** `read` is what the asking browser found in a playlist. Only used when there's no API key. */
+  resolveYouTube(link: Extract<ReturnType<typeof parseLink>, { source: 'youtube' }>, max: number, read?: string[]): Promise<Track[]>;
   signInAvailable: boolean;
   log?(d: Decision): void;
   /** Deletes a guest's uploaded file. */
@@ -183,7 +184,7 @@ export class Room {
     const item = (id: string): QueueItem => this.state.items[id] ?? refuse('That track is no longer in the queue.');
 
     switch (intent.t) {
-      case 'addLink': return this.addLink(me, String(intent.url));
+      case 'addLink': return this.addLink(me, String(intent.url), intent.ids);
       case 'addTracks': {
         if (!Array.isArray(intent.tracks)) return refuse('Nothing to add.');
         this.allowed(me, 'local');
@@ -329,7 +330,7 @@ export class Room {
     return Math.min(limit - mine, MAX_ITEMS - Object.keys(this.state.items).length);
   }
 
-  private async addLink(me: Member, url: string): Promise<string | undefined> {
+  private async addLink(me: Member, url: string, ids?: unknown): Promise<string | undefined> {
     const link = parseLink(url);
     if ('error' in link) return refuse(link.error);
     this.allowed(me, link.source);
@@ -337,7 +338,14 @@ export class Room {
     this.throttle(me);
     if (link.source === 'youtube') {
       try {
-        return this.add(me, await this.deps.resolveYouTube(link, 200), false);
+        const had = new Set([this.state.now, ...Object.values(this.state.items)].map((i) => i?.track.key));
+        const sent = link.kind === 'playlist' && Array.isArray(ids) ? [...new Set(ids.slice(0, 200).map(String))].filter((v) => /^[\w-]{11}$/.test(v)) : [];
+        const fresh = sent.filter((v) => !had.has(`youtube:${v}`)), read = fresh.slice(0, this.room(me));
+        if (sent.length && !fresh.length) refuse('All of those are already in the queue.');
+        const tracks = await this.deps.resolveYouTube(link, 200, read);
+        // Counted against what was asked for, so nothing goes missing without a word.
+        const skipped = read.length && !tracks.some((t) => !read.includes(t.key.slice(8))) ? { dupes: sent.length - fresh.length, over: fresh.length - read.length, lost: read.length - tracks.length } : undefined;
+        return this.add(me, tracks, false, skipped);
       } catch (e) {
         if (e instanceof ResolveError) return refuse(e.message);
         throw e;
@@ -359,7 +367,7 @@ export class Room {
     return this.add(me, tracks, false);
   }
 
-  private add(me: Member, tracks: Track[], upload: boolean): string | undefined {
+  private add(me: Member, tracks: Track[], upload: boolean, skipped = { dupes: 0, over: 0, lost: 0 }): string | undefined {
     if (!this.state.members[me.id]) return refuse('You are no longer in this room.');
     const taken = new Set(Object.values(this.state.items).map((i) => i.track.key));
     if (this.state.now) taken.add(this.state.now.track.key);
@@ -373,11 +381,12 @@ export class Room {
       return { id, track, by: me.id, order: ++this.counter, status: this.state.settings.approval && me.role !== 'host' ? 'pending' : 'queued', pin: null, reports: [], upload };
     });
     this.emit({ t: 'add', items });
-    const dupes = tracks.length - fresh.length, over = fresh.length - items.length;
+    const dupes = tracks.length - fresh.length + skipped.dupes, over = fresh.length - items.length + skipped.over;
     const notes = [
       items[0]!.status === 'pending' ? 'Sent to the host for approval.' : '',
       dupes ? `${dupes} already in the queue.` : '',
       over ? `${over} left out because of the ${me.role === 'host' ? 'room size' : 'per-person'} limit.` : '',
+      skipped.lost ? `${skipped.lost} left out because YouTube won't play ${skipped.lost === 1 ? 'it' : 'them'} here.` : '',
     ].filter(Boolean);
     return notes.length ? notes.join(' ') : undefined;
   }

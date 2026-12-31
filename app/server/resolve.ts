@@ -3,6 +3,8 @@ import type { Track } from '../shared/types.ts';
 
 /** YouTube link -> tracks, using metadata only. No audio or video is ever requested here. */
 export class ResolveError extends Error {}
+class Unreached extends ResolveError {}
+const UNREACHED = "Couldn't reach YouTube. Try again in a moment.";
 
 const API = 'https://www.googleapis.com/youtube/v3';
 const clean = (s: unknown, max = 200) => String(s ?? '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, max);
@@ -31,9 +33,13 @@ async function call(path: string, params: Record<string, string>, key: string, g
   throw new ResolveError('YouTube refused the lookup. The host should check the YouTube API key.');
 }
 
-export async function resolveYouTube(link: Extract<ParsedLink, { source: 'youtube' }>, key: string, max: number, get: typeof fetch = fetch): Promise<Track[]> {
+/**
+ * Without a key, YouTube only answers about one video at a time. So the browser that has the link reads the playlist
+ * in YouTube's own player and sends the ids, and the titles are looked up here one by one.
+ */
+export async function resolveYouTube(link: Extract<ParsedLink, { source: 'youtube' }>, key: string, max: number, get: typeof fetch = fetch, read: string[] = []): Promise<Track[]> {
   if (link.kind === 'video' && !key) return [await viaOembed(link.id, get)];
-  if (!key) throw new ResolveError('YouTube playlists need an API key on the server. Single videos work without one.');
+  if (!key) return each(read.slice(0, max), get);
   let ids = [link.id];
   if (link.kind === 'playlist') {
     ids = [];
@@ -58,10 +64,25 @@ export async function resolveYouTube(link: Extract<ParsedLink, { source: 'youtub
   return tracks;
 }
 
+async function each(ids: string[], get: typeof fetch): Promise<Track[]> {
+  if (!ids.length) throw new ResolveError("YouTube wouldn't open that playlist. It may be private or empty.");
+  const found: (Track | null)[] = ids.map(() => null);
+  let next = 0, unreached = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let i = next++; i < ids.length; i = next++) {
+      found[i] = await viaOembed(ids[i]!, get).catch((e) => { if (e instanceof Unreached) unreached++; return null; });
+      // YouTube can't be reached at all, so asking about the rest would only keep people waiting.
+      if (unreached > 5 && !found.some((t) => t)) next = ids.length;
+    }
+  }));
+  const tracks = found.filter((t): t is Track => !!t);
+  if (!tracks.length) throw new ResolveError(unreached ? UNREACHED : 'Nothing in that playlist can be played outside YouTube.');
+  return tracks;
+}
+
 async function viaOembed(id: string, get: typeof fetch): Promise<Track> {
-  const r = await get(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`, { signal: AbortSignal.timeout(10_000) }).catch(() => {
-    throw new ResolveError("Couldn't reach YouTube. Try again in a moment.");
-  });
+  const r = await get(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`, { signal: AbortSignal.timeout(10_000) }).catch(() => { throw new Unreached(UNREACHED); });
+  if (r.status === 429 || r.status >= 500) throw new Unreached(UNREACHED);
   if (!r.ok) throw new ResolveError("That video is private, or can't be played outside YouTube.");
   const d = await r.json();
   return videoTrack(id, d.title, d.author_name);

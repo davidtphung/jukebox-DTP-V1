@@ -25,7 +25,7 @@ export function createRooms(opts: AppOptions = {}) {
   const folder = join(data, 'rooms');
 
   const deps = {
-    resolveYouTube: (link: any, max: number) => resolveYouTube(link, key, max, opts.fetch),
+    resolveYouTube: (link: any, max: number, read?: string[]) => resolveYouTube(link, key, max, opts.fetch, read),
     signInAvailable: !!googleId,
     log: (d: any) => void telemetry.write(d).catch((e) => console.error('telemetry:', e.message)),
     dropUpload: (room: string, item: string) => void uploads.drop(room, item),

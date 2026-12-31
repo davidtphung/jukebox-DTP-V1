@@ -91,10 +91,20 @@ describe('YouTube lookups', () => {
   });
   it('explains what went wrong', async () => {
     const pl = { source: 'youtube', kind: 'playlist', id: 'PL1234567890' } as const;
-    await expect(resolveYouTube(pl, '', 10)).rejects.toThrow('need an API key');
+    await expect(resolveYouTube(pl, '', 10)).rejects.toThrow('private or empty');
     await expect(resolveYouTube(pl, 'k', 10, async () => reply({ error: { errors: [{ reason: 'quotaExceeded' }] } }, 403))).rejects.toThrow('used up');
     await expect(resolveYouTube(pl, 'k', 10, async () => reply({}, 404))).rejects.toThrow('private');
     expect((await resolveYouTube({ source: 'youtube', kind: 'video', id: 'aaaaaaaaaaa' }, '', 1, async () => reply({ title: 'T', author_name: 'N' })))[0]).toMatchObject({ title: 'T', artist: 'N', duration: 0 });
+  });
+  it('looks up a playlist without a key, keeping its order and dropping what cannot be embedded', async () => {
+    const pl = { source: 'youtube', kind: 'playlist', id: 'PL1234567890' } as const, ids = 'abcdefgh'.split('').map((c) => c.repeat(11));
+    const get = (async (u: string) => { const v = /v%3D(\w{11})/.exec(u)![1]!; await new Promise((r) => setTimeout(r, Math.random() * 5)); return v[0] === 'c' ? reply('Unauthorized', 401) : reply({ title: v[0], author_name: 'N' }); }) as typeof fetch;
+    expect((await resolveYouTube(pl, '', 200, get, ids)).map((t) => t.title).join('')).toBe('abdefgh');
+    expect(await resolveYouTube(pl, '', 2, get, ids)).toHaveLength(2);
+    await expect(resolveYouTube(pl, '', 200, async () => reply('', 401), ids)).rejects.toThrow('played outside YouTube');
+    let asked = 0;
+    await expect(resolveYouTube(pl, '', 200, async () => { asked++; throw new TypeError('blocked'); }, [...ids, ...ids, ...ids])).rejects.toThrow("Couldn't reach YouTube");
+    expect(asked).toBeLessThan(16);
   });
   it('parses durations', () => expect(['PT4M5S', 'PT1H2S', 'P1DT1S', 'PT0S', 'x'].map(parseDuration)).toEqual([245, 3602, 86401, 0, 0]));
 });

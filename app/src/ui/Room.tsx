@@ -18,18 +18,20 @@ import { Render } from './Render.tsx';
 import { Settings } from './Settings.tsx';
 import { Nav, People, Side } from './Side.tsx';
 import { carried } from './Start.tsx';
+import { address } from '../root.ts';
+import { parseLink } from '../../shared/links.ts';
 
 type SheetName = 'add' | 'invite' | 'keys' | 'people' | null;
 
 function Invite({ s, config, close }: { s: Session; config: Config | null; close(): void }) {
-  const url = `${config?.shareBase ?? location.origin}/r/${s.client.id}`, st = useRoomState(s);
+  const url = (config?.shareBase ?? location.origin) + address(`/r/${s.client.id}`), st = useRoomState(s);
   const code = useMemo(() => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }, [url]);
   const share = () => (navigator.share ? navigator.share({ title: st.name, url }).catch(() => {}) : navigator.clipboard?.writeText(url).then(() => toast('Link copied.'), () => toast("Couldn't copy. Select the link instead.")));
   return <Sheet title="Invite people" close={close}>
     <p>Anyone with this link can add songs. The music plays here, on the host's device.</p>
     <div className="qr" role="img" aria-label="QR code for the room link" dangerouslySetInnerHTML={{ __html: code }} />
     <input className="field mono" readOnly aria-label="Room link" value={url} onFocus={(e) => e.target.select()} />
-    {config?.preview && <><div className="box"><Icon name="info" /><p>This is the review copy. It has no server, so the link only works in this browser. Open the guest's side in another tab to see both halves of a room.</p></div><a className="btn line" href={`${url}?guest`} target="_blank" rel="noopener"><Icon name="external-link" size={17} />Open the guest's side</a></>}
+    {config?.preview && <><div className="box"><Icon name="info" /><p>This is the review copy. It has no server, so the link only works in this browser. Open the guest's side in another tab to see both halves of a room.</p></div><a className="btn line" href={`${url}&guest`} target="_blank" rel="noopener"><Icon name="external-link" size={17} />Open the guest's side</a></>}
     {config && !config.preview && !config.reachable && <div className="box"><Icon name="triangle-alert" /><p>This link only opens on this computer for now. To let people on your network join, start the server with HOST=0.0.0.0. The README shows how.</p></div>}
     <button className="btn solid" onClick={() => void share()}><Icon name="copy" />{'share' in navigator ? 'Share link' : 'Copy link'}</button>
   </Sheet>;
@@ -75,8 +77,16 @@ function Open({ s, page, config }: { s: Session; page: string; config: Config | 
   useAnnouncer(s);
   useEffect(() => { document.title = st.now ? `${st.now.track.title}, ${st.name}` : `${st.name}, DTP SONICS`; }, [st.now?.id, st.name]);
   const add = async (a: Added): Promise<boolean> => {
-    const n = 'tracks' in a ? a.tracks.length : 0, p = 'link' in a ? s.addLink(a.link) : s.addTracks(a.tracks);
-    return attempt(p, n === 1 && 'tracks' in a ? `${a.tracks[0]!.title} added.` : n ? `${count(n, 'song')} added.` : 'Added.');
+    const had = new Set([st.now?.id, ...Object.keys(st.items)]), n = 'tracks' in a ? a.tracks.length : 0;
+    const p = 'link' in a ? s.addLink(a.link).then((note) => {
+      const now = [s.client.value.state?.now, ...Object.values(s.client.value.state?.items ?? {})].filter((i) => !!i).filter((i) => i.by === me.id && !had.has(i.id));
+      if (now.some((i) => i.status === 'pending')) return note;
+      return [now.length > 1 ? `${now.length} songs added.` : now[0] ? `${now[0].track.title} added.` : 'Added.', note].filter(Boolean).join(' ');
+    }) : s.addTracks(a.tracks);
+    const l = 'link' in a ? parseLink(a.link) : null, list = l && 'list' in l ? l.list : undefined;
+    // The video is what they were watching, so it's what goes in. The rest of its playlist is one press away.
+    const all = list ? { label: 'Add the playlist', run: () => void add({ link: `https://www.youtube.com/playlist?list=${list}` }) } : undefined;
+    return attempt(p, n === 1 && 'tracks' in a ? `${a.tracks[0]!.title} added.` : n ? `${count(n, 'song')} added.` : '', all);
   };
   useEffect(() => { if (carried.room === s.client.id && carried.add) { const a = carried.add; carried.add = null; void add(a); } }, []);
   const demo = () => void library.demoTracks().then((tracks) => add({ tracks }));
@@ -125,7 +135,7 @@ function Open({ s, page, config }: { s: Session; page: string; config: Config | 
 /** Everything before a room is open: finding it, asking for a name, and the ways it can end. */
 export function Room({ id, page, config }: { id: string; page: string; config: Config | null }) {
   const [s, set] = useState<Session | null>(null), [info, setInfo] = useState<{ name: string; requireSignIn: boolean } | 'gone' | 'offline' | null>(null), hostToken = useRef<string | undefined>(undefined);
-  if (hostToken.current === undefined) { hostToken.current = /(?:^#|&)host=([\w-]+)/.exec(location.hash)?.[1] ?? ''; if (hostToken.current) history.replaceState(null, '', location.pathname); if (asGuest) hostToken.current = ''; }
+  if (hostToken.current === undefined) { hostToken.current = /(?:^#|&)host=([\w-]+)/.exec(location.hash)?.[1] ?? ''; if (hostToken.current) history.replaceState(null, '', location.pathname + location.search); if (asGuest) hostToken.current = ''; }
   const known = useRef(passes.read(id)).current;
   const start = (name: string, idToken?: string) => { const x = new Session(id, { ...known, name, ...(hostToken.current ? { host: hostToken.current } : {}) }, config?.spotifyClientId ?? ''); if (idToken) x.client.open(idToken); if (import.meta.env.DEV) (window as any).session = x; set(x); };
   const find = () => { setInfo(null); api(`/api/rooms/${encodeURIComponent(id)}`).then(async (r) => setInfo(r.ok ? await r.json() : r.status === 404 ? 'gone' : 'offline'), () => setInfo('offline')); };

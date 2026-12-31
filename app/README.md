@@ -40,7 +40,7 @@ Copy `.env.example` to `.env` for the optional extras.
 | Setting | What it adds |
 | --- | --- |
 | `SPOTIFY_CLIENT_ID` | Spotify songs. Register `http://127.0.0.1:5173/callback` as the redirect address. Spotify doesn't accept `localhost`. The host needs Premium. |
-| `YOUTUBE_API_KEY` | YouTube playlists. Single videos work without it. The key stays on the server. |
+| `YOUTUBE_API_KEY` | Optional. Videos and playlists work without it: YouTube's own player lists a playlist, up to 200 videos, and titles are looked up one by one. With a key the server does it in one go and knows each length up front. The key stays on the server. |
 | `GOOGLE_CLIENT_ID` | Lets a host require sign-in |
 | `HOST`, `PORT`, `PUBLIC_URL`, `DATA_DIR` | Where it listens, the address guests should use, and where rooms are kept |
 

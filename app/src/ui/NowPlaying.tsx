@@ -4,7 +4,7 @@ import { library, type Session } from '../session.ts';
 import { useStore } from '../store.ts';
 import { Art, attempt, clock, DottedRecord, SourceBadge, spoken, State } from './bits.tsx';
 import { CoverFlow, type FlowSong } from './CoverFlow.tsx';
-import { hostOf, useHead, useMe, useQueue, useRoom, useRoomState } from './hooks.ts';
+import { here, hostOf, useHead, useMe, useQueue, useRoom, useRoomState } from './hooks.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { votesNeeded } from '../../shared/sequencer.ts';
 
@@ -58,7 +58,7 @@ function TroubleCard({ s }: { s: Session }) {
   const trouble = useStore(s.player, (v) => v.trouble), now = useRoomState(s).now;
   if (!trouble || !now) return null;
   const title = now.track.title, skip: Act = { label: 'Skip it', run: () => void s.player.skip() }, retry = () => s.player.retry();
-  const connect = () => void s.spotify.auth.begin(location.pathname);
+  const connect = () => void s.spotify.auth.begin(here());
   const all: Record<TroubleKind, [IconName, string, string, Act[]]> = {
     permission: ['folder-open', 'Open your music folder again?', `Your browser asks each time you come back. ${title} is in a folder on this device.`, [{ label: 'Open folder', run: () => void library.unlock().then((ok) => { if (ok) { s.hearAgain(); retry(); } }) }, skip]],
     denied: ['lock', 'Folder access is off', 'Your browser said no to that folder. You can still pick files one at a time.', [skip]],

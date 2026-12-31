@@ -20,12 +20,14 @@ export function settle(r: Read | null | undefined, add: (a: Added) => unknown) {
 
 /** The link field that sits at the heart of every screen. */
 export function Composer({ add, files, tall, demo, busy }: { add(a: Added): Promise<boolean>; files(): void; tall?: boolean; demo?(): void; busy?: boolean }) {
-  const [text, set] = useState(''), send = async (e: React.FormEvent) => {
+  const [text, set] = useState(''), [going, setGoing] = useState(false), wait = busy || going, send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return document.getElementById('link')?.focus();
-    if (await add({ link: text.trim() })) set('');
+    if (going) return;
+    setGoing(true);
+    try { if (await add({ link: text.trim() })) set(''); } finally { setGoing(false); }
   };
-  const button = <button className="icon-btn solid" aria-label="Add to queue" disabled={busy}><Icon name={busy ? 'loader-circle' : 'arrow-up'} /></button>;
+  const button = <button className="icon-btn solid" aria-label="Add to queue" aria-busy={wait} disabled={busy}><span className={wait ? 'spin' : undefined} style={{ display: 'grid' }}><Icon name={wait ? 'loader-circle' : 'arrow-up'} /></span></button>;
   const mine = <button type="button" className="btn line chip" onClick={files}><Icon name="folder-open" size={17} /><span>My files</span></button>;
   return <form className={`composer ${tall ? 'tall' : ''}`} onSubmit={send}>
     <input id="link" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="YouTube or Spotify link" placeholder={tall || innerWidth > 820 ? 'Paste a YouTube or Spotify link' : 'Paste a link'} value={text} onChange={(e) => set(e.target.value)} />

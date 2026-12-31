@@ -1,3 +1,5 @@
+import '../root.ts';
+
 /** The two ways to reach a room: the server, or the copy of it inside the browser in a review build. */
 export const REVIEW = import.meta.env?.MODE === 'review';
 

@@ -21,13 +21,13 @@ export function say(text: string) {
   pending.push(text);
   saying ??= setTimeout(() => { saying = undefined; toasts.set({ said: pending.length > 3 ? `${pending.slice(-1)[0]} And ${pending.length - 1} more changes.` : pending.join(' ') }); pending = []; }, 2000);
 }
-export function toast(text: string, act?: Toast['act']) { const id = ++lastToast; toasts.set({ list: [...toasts.value.list.slice(-2), { id, text, act, keyed: keyed && !document.querySelector('dialog[open]') }] }); }
+export function toast(text: string, act?: Toast['act']) { const id = ++lastToast; toasts.set({ list: [...toasts.value.list.slice(-2), { id, text, act, keyed: keyed && act?.label === 'Undo' && !document.querySelector('dialog[open]') }] }); }
 /** Whether the last thing someone used was the keyboard. */
 let keyed = false;
 addEventListener('keydown', () => { keyed = true; }, true); addEventListener('pointerdown', () => { keyed = false; }, true);
 /** Runs something that can be refused, and says why if it is. */
-export async function attempt(p: Promise<string | undefined | void>, done?: string) {
-  try { const note = await p; if (note || done) toast(note || done!); return true; } catch (e) { toast((e as Error).message); return false; }
+export async function attempt(p: Promise<string | undefined | void>, done?: string, act?: Toast['act']) {
+  try { const note = await p; if (note || done) toast(note || done!, act); return true; } catch (e) { toast((e as Error).message); return false; }
 }
 
 function ToastRow({ t }: { t: Toast }) {

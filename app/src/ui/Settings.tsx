@@ -4,7 +4,7 @@ import type { RoomSettings } from '../../shared/types.ts';
 import type { Session } from '../session.ts';
 import { useStore } from '../store.ts';
 import { Art, attempt, count, SOURCE, Switch } from './bits.tsx';
-import { removeSong, useMe, useRoomState } from './hooks.ts';
+import { here, removeSong, useMe, useRoomState } from './hooks.ts';
 
 function Row({ name, about, children }: { name: string; about: ReactNode; children?: ReactNode }) {
   return <div className="set"><div><strong>{name}</strong><p className="small quiet">{about}</p></div>{children}</div>;
@@ -57,8 +57,8 @@ export function Settings({ s, config, letters, setLetters }: { s: Session; confi
         {m.role !== 'host' && <button className="btn" aria-label={`Remove ${m.name} from the room`} onClick={() => { if (confirm(`Remove ${m.name}? Their songs go too, and they can't come back with this link.`)) void attempt(s.client.ask({ t: 'block', member: m.id })); }}>Remove</button>}</div>; })}</div>
       <div className="card"><h2>Connected services</h2>
         <Row name="Spotify" about={!config?.spotifyClientId ? 'This server has no Spotify client ID yet. The README says how to add one.' : !secure ? <>Spotify only allows sign-in at <code>127.0.0.1</code> or a secure address. Open this room there first.</> : status[spotify][1]}>
-          {config?.spotifyClientId && secure && status[spotify][0] && <button className="btn line" onClick={() => { if (spotify === 'ready') s.spotify.disconnect(); else { if (spotify === 'premium') s.spotify.disconnect(); void s.spotify.auth.begin(location.pathname); } }}>{status[spotify][0]}</button>}</Row>
-        <Row name="YouTube" about={<>{config?.youtubeKey ? 'Videos and playlists both work.' : 'Single videos work. Playlists need a YouTube API key on the server.'} Playing here means accepting <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">YouTube's terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google's privacy policy</a>.</>}><span style={{ color: 'var(--ok)' }}>Ready</span></Row>
+          {config?.spotifyClientId && secure && status[spotify][0] && <button className="btn line" onClick={() => { if (spotify === 'ready') s.spotify.disconnect(); else { if (spotify === 'premium') s.spotify.disconnect(); void s.spotify.auth.begin(here()); } }}>{status[spotify][0]}</button>}</Row>
+        <Row name="YouTube" about={<>{config?.walled ? "This test page isn't allowed to open YouTube." : 'Videos and playlists both work.'} Playing here means accepting <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">YouTube's terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google's privacy policy</a>.</>}>{config?.walled ? <span className="quiet">Blocked</span> : <span style={{ color: 'var(--ok)' }}>Ready</span>}</Row>
       </div>
     </div>
   </div>;

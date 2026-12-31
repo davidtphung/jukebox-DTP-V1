@@ -1,6 +1,6 @@
 /** The only links a room accepts. Everything is rebuilt from a validated id, never passed through. */
 export type ParsedLink =
-  | { source: 'youtube'; kind: 'video' | 'playlist'; id: string }
+  | { source: 'youtube'; kind: 'video' | 'playlist'; id: string; /** The playlist a video was opened from. */ list?: string }
   | { source: 'spotify'; kind: 'track' | 'playlist'; id: string };
 
 const YOUTUBE = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com']);
@@ -25,8 +25,8 @@ export function parseLink(input: string): ParsedLink | { error: string } {
   if (host === 'youtu.be' || YOUTUBE.has(host)) {
     const video = host === 'youtu.be' ? path[0] : path[0] === 'watch' ? url.searchParams.get('v') : path[0] === 'shorts' || path[0] === 'live' ? path[1] : null;
     // A video opened from inside a playlist is treated as the video. People mean the thing they're watching.
-    if (video) return /^[A-Za-z0-9_-]{11}$/.test(video) ? { source: 'youtube', kind: 'video', id: video } : { error: "That YouTube link looks incomplete." };
     const list = url.searchParams.get('list') ?? '';
+    if (video) return /^[A-Za-z0-9_-]{11}$/.test(video) ? { source: 'youtube', kind: 'video', id: video, ...(/^(PL|OLAK)[\w-]{10,62}$/.test(list) ? { list } : {}) } : { error: "That YouTube link looks incomplete." };
     if (/^RD/.test(list)) return { error: "YouTube Mixes are endless and personal, so they can't be added." };
     if (/^[A-Za-z0-9_-]{10,64}$/.test(list)) return { source: 'youtube', kind: 'playlist', id: list };
     return { error: 'Only YouTube videos and playlists can be added.' };

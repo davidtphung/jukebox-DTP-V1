@@ -2,7 +2,6 @@ import type { ServerMessage } from '../../shared/protocol.ts';
 import { resolveYouTube } from '../../server/resolve.ts';
 import { Refusal, Room, type Connection } from '../../server/room.ts';
 import type { Reply, Socket } from './net.ts';
-import { ROOT } from '../root.ts';
 
 /**
  * The room server, inside the browser. Only in the review copy, where there is no server to run it.
@@ -12,7 +11,9 @@ import { ROOT } from '../root.ts';
 const wire = new BroadcastChannel('jukebox-review'), me = crypto.randomUUID();
 const rooms = new Map<string, Room>(), files = new Map<string, Blob>();
 const slot = (id: string) => `jukebox:review:${id}`;
-const deps = { signInAvailable: false, resolveYouTube: (l: any, max: number) => resolveYouTube(l, '', max, (...a) => fetch(...a)), dropUpload: (r: string, i: string) => { files.delete(`${r}/${i}`); } };
+const deps = { signInAvailable: false, resolveYouTube: (l: any, max: number, read?: string[]) => resolveYouTube(l, '', max, (...a) => fetch(...a), read), dropUpload: (r: string, i: string) => { files.delete(`${r}/${i}`); } };
+/** Shown inside another page, this one can be cut off from every other site. One small question to YouTube settles it. */
+const walled = async () => self !== top && navigator.onLine && !await fetch('https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DM7lc1UVf-VE', { signal: AbortSignal.timeout(6000) }).then(() => true, () => false);
 const save = (r: Room) => { try { localStorage.setItem(slot(r.state.id), JSON.stringify(r.save())); } catch { /* full or private */ } };
 
 type Answer = { status: number; body?: unknown; blob?: Blob };
@@ -48,7 +49,7 @@ const asked = new Map<string, (a: Answer) => void>(), far = new Map<string, Sock
 const reply = (a: Answer): Reply => ({ ok: a.status < 300, status: a.status, json: async () => a.body, blob: async () => a.blob! });
 
 export async function api(path: string, init: RequestInit): Promise<Reply> {
-  if (path === '/api/config') return reply({ status: 200, body: { shareBase: location.origin + ROOT, reachable: false, youtubeKey: false, spotifyClientId: '', googleClientId: '', preview: true } });
+  if (path === '/api/config') return reply({ status: 200, body: { shareBase: location.origin, reachable: false, youtubeKey: false, spotifyClientId: '', googleClientId: '', preview: true, walled: await walled() } });
   if (path === '/api/rooms') {
     const r = new Room(String(JSON.parse(String(init.body ?? '{}')).name ?? ''), deps);
     rooms.set(r.state.id, r); save(r); await hold(r.state.id);

@@ -59,6 +59,17 @@ test('the way out of a song is beat-matched when it plays through', async ({ pag
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
 });
 
+test('a YouTube playlist goes in without an API key', async ({ page }) => {
+  await page.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: readFileSync('tests/e2e/youtube-stub.js', 'utf8') }));
+  await page.goto('/');
+  await page.getByLabel('YouTube or Spotify link').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1234567890abc');
+  await page.getByRole('button', { name: 'Add to queue' }).click();
+  await expect(page.getByRole('heading', { name: 'Slow Comet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add the playlist' }).click();
+  await expect(page.getByRole('heading', { name: 'Up next' }).locator('..')).toContainText('3 songs');
+  await expect(page.locator('.reader')).toHaveCount(0);
+});
+
 test('a YouTube video plays in its own player, stays on screen, and says why it fades', async ({ page }) => {
   await page.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: readFileSync('tests/e2e/youtube-stub.js', 'utf8') }));
   await page.goto('/');

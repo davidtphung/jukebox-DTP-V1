@@ -83,6 +83,17 @@ describe('adding', () => {
     await host.do({ t: 'settings', patch: { addLimit: 1 } });
     expect(await host.do(pl)).toBe('5 already in the queue.');
   });
+  it('adds a playlist the browser read, and accounts for every video in it', async () => {
+    const seen: string[][] = [];
+    const r = new Room('P', { ...deps(), resolveYouTube: async (_, max, read = []) => { seen.push(read); return read.slice(0, max).filter((v) => v !== vid(3)).map((v) => yt(Number(v.slice(5)))); } });
+    const h = new Client(r, { host: true }), g = new Client(r, { name: 'G' }), url = 'https://www.youtube.com/playlist?list=PL1234567890';
+    await h.do({ t: 'settings', patch: { addLimit: 3 } });
+    await h.do({ t: 'addLink', url, ids: [vid(1)] });
+    expect(await g.do({ t: 'addLink', url, ids: [vid(1), vid(2), vid(3), vid(3), 'https://evil', vid(4), vid(5), vid(6)] })).toBe("1 already in the queue. 2 left out because of the per-person limit. 1 left out because YouTube won't play it here.");
+    expect(seen[1]).toEqual([vid(2), vid(3), vid(4)]);
+    expect(Object.values(r.state.items).filter((i) => i.by === g.id).map((i) => i.track.title)).toEqual(['V2', 'V4']);
+    await expect(h.do({ t: 'addLink', url, ids: [vid(1), vid(2)] })).rejects.toThrow('already in the queue');
+  });
   it('rate limits and refuses unsafe links', async () => {
     await expect(ana.do({ t: 'addLink', url: 'https://evil.com/x' })).rejects.toThrow('Only YouTube and Spotify');
     await host.do({ t: 'settings', patch: { addLimit: 50 } });

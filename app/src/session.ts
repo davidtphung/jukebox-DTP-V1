@@ -1,3 +1,4 @@
+import { parseLink } from '../shared/links.ts';
 import type { Config } from '../shared/protocol.ts';
 import { queueOf } from '../shared/sequencer.ts';
 import { planTransition } from '../shared/transition.ts';
@@ -9,7 +10,7 @@ import { RoomClient, type Pass } from './room/client.ts';
 import { LocalSource } from './sources/local.ts';
 import { Trouble } from './sources/source.ts';
 import { SpotifyAuth, SpotifySource } from './sources/spotify.ts';
-import { YouTubeSource } from './sources/youtube.ts';
+import { readPlaylist, YouTubeSource } from './sources/youtube.ts';
 import { Store } from './store.ts';
 
 /** One per page: files stay open when you move from the start page into a room. */
@@ -17,6 +18,9 @@ export const library = new Library();
 
 let asked: Promise<Config> | null = null;
 export const config = () => (asked ??= api('/api/config').then((r) => r.json()).catch(() => { asked = null; return { shareBase: location.origin, reachable: true, youtubeKey: false, spotifyClientId: '', googleClientId: '' }; }));
+
+/** Some pages that show this one keep every other site out, and no retry helps with that. */
+export const WALLED = "This test page isn't allowed to open YouTube or Spotify. Your own files and the demo songs work here.";
 
 export interface Upload { id: string; key: string; title: string; done: number; error: string }
 export interface Work {
@@ -147,7 +151,17 @@ export class Session {
 
   // ------------------------------------------------------------- adding
 
-  addLink(url: string) { this.arm(); return this.client.ask({ t: 'addLink', url }); }
+  async addLink(url: string) {
+    this.arm();
+    const c = await config(), l = parseLink(url);
+    if ('error' in l) throw new Error(l.error);
+    if (c.walled) throw new Error(WALLED);
+    // With a key the server reads playlists itself. Without one, YouTube's player in this browser does.
+    const ids = l.source === 'youtube' && l.kind === 'playlist' && !c.youtubeKey ? await readPlaylist(l.id).catch((e) => {
+      throw new Error(e instanceof Trouble && e.kind === 'youtube-gone' ? "YouTube wouldn't open that playlist. It may be private or empty." : "Couldn't reach YouTube. Try again in a moment.");
+    }) : undefined;
+    return this.client.ask({ t: 'addLink', url, ...(ids ? { ids } : {}) });
+  }
 
   /** Adds songs from this device. A guest's files then travel to the host's player. */
   async addTracks(tracks: Track[]): Promise<string | undefined> {

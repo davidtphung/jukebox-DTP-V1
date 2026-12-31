@@ -24,7 +24,7 @@ export async function openRoom(add: Added | null, page = ''): Promise<boolean> {
 
 function JoinSheet({ close }: { close(): void }) {
   const [text, set] = useState(''), [bad, fail] = useState(false);
-  return <Sheet title="Join a room" close={close}><form style={{ display: 'grid', gap: 14 }} onSubmit={(e) => { e.preventDefault(); const id = /(?:^|\/r\/)([\w-]{6,40})(?:[/?#]|$)/.exec(text.trim())?.[1]; if (!id) return fail(true); close(); navigate(`/r/${id}`); }}>
+  return <Sheet title="Join a room" close={close}><form style={{ display: 'grid', gap: 14 }} onSubmit={(e) => { e.preventDefault(); const id = /(?:^|\/r\/)([\w-]{6,40})(?:[/?#&]|$)/.exec(text.trim())?.[1]; if (!id) return fail(true); close(); navigate(`/r/${id}`); }}>
     <label className="over">Room link<input className="field" autoFocus autoComplete="off" value={text} aria-invalid={bad} onChange={(e) => { set(e.target.value); fail(false); }} /></label>{bad && <p role="alert" className="small" style={{ color: 'var(--bad)' }}>That doesn't look like a room link. Ask the host to send it again.</p>}<button className="btn solid">Join</button></form></Sheet>;
 }
 

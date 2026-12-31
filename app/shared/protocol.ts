@@ -3,7 +3,8 @@ import type { RoomSettings, RoomState, SharedAnalysis, Track } from './types.ts'
 
 /** What a client asks for. The server may refuse any of these. */
 export type Intent =
-  | { t: 'addLink'; url: string }
+  /** `ids` are the videos in a YouTube playlist, as read by YouTube's player in this browser. */
+  | { t: 'addLink'; url: string; ids?: string[] }
   | { t: 'addTracks'; tracks: Track[] }
   | { t: 'remove'; id: string }
   | { t: 'restore'; id: string }
@@ -52,4 +53,6 @@ export interface Config {
   googleClientId: string;
   /** The review copy: no server, everything in one browser. */
   preview?: boolean;
+  /** The page this runs in blocks other sites, so links can't work. */
+  walled?: boolean;
 }

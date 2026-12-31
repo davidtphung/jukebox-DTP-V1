@@ -15,6 +15,37 @@ const ready = async (): Promise<any> => {
 };
 
 /**
+ * The videos in a playlist, in order, 200 at most. YouTube's player lists them once it has the playlist lined up,
+ * with no API key. The player has to be on screen to be used, so it shows for the second this takes. Nothing plays.
+ */
+export async function readPlaylist(list: string): Promise<string[]> {
+  const card = document.createElement('div'), mount = document.createElement('div'), text = document.createElement('p');
+  card.className = 'reader'; card.popover = 'manual'; card.setAttribute('role', 'status');
+  text.textContent = 'Reading the playlist'; card.append(text, mount); document.body.append(card);
+  // Above everything, including an open sheet.
+  card.showPopover?.();
+  let player: any, timer = 0;
+  const late = new Promise<never>((_, no) => { timer = window.setTimeout(() => no(new Trouble('offline')), 20_000); });
+  const read = async () => {
+    const YT = await ready();
+    return new Promise<string[]>((ok, no) => {
+      const look = () => { const ids: unknown = player.getPlaylist?.(); if (Array.isArray(ids) && ids.length) ok(ids.map(String)); return Array.isArray(ids) && ids.length > 0; };
+      player = new YT.Player(mount, {
+        width: 320, height: 200, playerVars: { listType: 'playlist', list, playsinline: 1, origin: location.origin },
+        events: {
+          onReady: () => { if (!look()) player.cuePlaylist({ listType: 'playlist', list }); },
+          onStateChange: look,
+          // Also said about a first video that can't be embedded, when the rest of the list is fine.
+          onError: () => { if (!look()) no(new Trouble('youtube-gone')); },
+        },
+      });
+      const frame = card.querySelector('iframe'); if (frame) frame.title = 'YouTube player, reading the playlist';
+    });
+  };
+  try { return await Promise.race([read(), late]); } finally { clearTimeout(timer); try { player?.destroy?.(); } catch { /* already gone */ } card.remove(); }
+}
+
+/**
  * YouTube's own player, on screen the whole time it plays, with nothing on top of it. The app asks it to
  * play, pause and change volume, and never touches the sound itself.
  */
@@ -30,7 +61,7 @@ export class YouTubeSource implements Source {
 
   constructor(stage: { get(): Promise<HTMLElement> }) { this.stage = stage; }
 
-  /** Links are looked up by the server, which holds the API key. */
+  /** Links are looked up by the room. See readPlaylist for the part only a browser can do. */
   async list(): Promise<Track[]> { return []; }
   async prepare() { await ready(); }
 

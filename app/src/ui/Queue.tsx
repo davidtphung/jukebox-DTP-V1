@@ -39,7 +39,8 @@ export function Queue({ s }: { s: Session }) {
   const waiting = Object.values(st.items).filter((i) => i.status !== 'queued' && (me.role === 'host' || i.by === me.id));
   const rows: Line[] = [...lines, ...waiting.map((item) => ({ item, into: null, from: null }))];
   const active = rows.some((r) => r.item.id === focus) ? focus : rows[0]?.item.id;
-  const minutes = Math.round(lines.reduce((n, l) => n + l.item.track.duration, 0) / 60);
+  // YouTube only says how long a video is once it plays, so the total can be missing some.
+  const some = lines.some((l) => !l.item.track.duration), minutes = Math.round(lines.reduce((n, l) => n + l.item.track.duration, 0) / 60);
   const go = (n: number) => { const r = rows[Math.max(0, Math.min(rows.length - 1, n))]; if (!r) return; setFocus(r.item.id); list.current?.querySelector<HTMLElement>(`[data-song="${r.item.id}"]`)?.focus(); };
   const keys = (e: React.KeyboardEvent, n: number) => {
     if (e.target !== e.currentTarget) return;
@@ -52,7 +53,7 @@ export function Queue({ s }: { s: Session }) {
   };
   const gone = st.removed.filter((i) => me.role === 'host' || i.by === me.id).slice(-8).reverse();
   return <section className="queue" aria-labelledby="up-next">
-    <div className="queue-head"><h2 id="up-next">Up next</h2>{lines.length > 0 && <span className="quiet small">{count(lines.length, 'song')}{minutes ? `, ${count(minutes, 'minute')}` : ''}</span>}<span className="grow" />
+    <div className="queue-head"><h2 id="up-next">Up next</h2>{lines.length > 0 && <span className="quiet small">{count(lines.length, 'song')}{minutes ? `, ${some ? 'over ' : ''}${count(minutes, 'minute')}` : ''}</span>}<span className="grow" />
       {me.role === 'host' && <Switch label="Flow mode" on={st.settings.mode === 'flow'} change={(v) => void attempt(s.client.ask({ t: 'settings', patch: { mode: v ? 'flow' : 'fair' } }), v ? 'Flow mode picks the best fit within each person’s turn.' : 'Songs now play in the order people added them, taking turns.')} />}</div>
     {!rows.length && <p className="quiet" style={{ padding: '12px 0' }}>Nothing is waiting. Whatever you add next plays next.</p>}
     <ul ref={list}>
