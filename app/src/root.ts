@@ -2,9 +2,12 @@
  * Where the app lives. The server puts it at the top of an address and answers for every page below it. The review
  * copy is plain files, in a folder or at the top of a domain, on hosts that only know real files. So there the page
  * of the app travels in the address after a question mark, and a reload or a shared link always finds it.
+ *
+ * The app's own files can also sit somewhere else, with just the page here. Then the page says where the folder is.
  */
 const REVIEW = import.meta.env?.MODE === 'review';
-const folder = REVIEW ? new URL(import.meta.url.replace(/assets\/[^/]*$/, '')).pathname : '/';
+const mine = REVIEW ? new URL(import.meta.url.replace(/assets\/[^/]*$/, '')) : null;
+const folder = !mine ? '/' : (mine.origin === location.origin ? mine : new URL('.', location.href)).pathname;
 const file = REVIEW ? /^[^/]*\.html$/.exec(location.pathname.startsWith(folder) ? location.pathname.slice(folder.length) : '')?.[0] : '';
 export const HOME = folder + (file ?? '');
 
