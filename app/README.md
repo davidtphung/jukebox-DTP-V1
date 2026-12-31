@@ -179,7 +179,7 @@ OpenAI's Jukebox **generates** audio. It doesn't mix songs. The render page take
 
 ## Design
 
-Clean white in light, true black in dark, one accent colour, one main button per view. The iPod view is the same room behind a click wheel.
+Clean white in light, true black in dark, one accent colour, one main button per view. The iPod view is the same room behind a click wheel. [DESIGN.md](DESIGN.md) has the flows, the motion, the gestures and the wording.
 
 **Mechanics, dynamics, aesthetics**
 
