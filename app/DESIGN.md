@@ -10,7 +10,7 @@ One room, one set. Someone plays the music, everyone else adds to it, and songs 
 
 **Marble.** A marbled record is pressed from two or more colours melted together, and no two come out alike. That's what a blend is. In a sentence it's Marble, with a capital. Only the logo is all lowercase.
 
-The drawing is one ribbon and two caps on a ball that leans 23.4 degrees, the same as Earth. The outlines are in `src/ui/brand.tsx`, and the lettering is Outfit SemiBold, which is free to use under the SIL Open Font License. Files for other places are in [`brand/`](brand).
+The drawing is one ribbon and two caps on a ball that leans 23.4 degrees, the same as Earth. Every ribbon edge is a line of constant longitude minus latitude, at 24.7 and 65.3 degrees either side of the middle. The ball is cropped at 95.5 percent of its radius, before the ribbons thin out to hairs. On the 48 by 48 grid that crop is a circle of radius 22.56, sharp tips are rounded with 0.9 and blunt corners with 5.5. The outlines are in `src/ui/brand.tsx`, and the lettering is Outfit SemiBold, which is free to use under the SIL Open Font License. Files for other places are in [`brand/`](brand).
 
 | | |
 | --- | --- |
