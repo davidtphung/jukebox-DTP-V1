@@ -12,6 +12,8 @@ One room, one set. Someone plays the music, everyone else adds to it, and songs 
 
 **Guest.** Scan the code, give a name, and they're in. No account, nothing to install. They add songs, move or remove their own, vote to skip, and say whether they liked a change.
 
+**A YouTube playlist.** Paste the link, and YouTube's own player shows for the second or two it takes to read the list. Nothing plays yet, and no API key is needed. Then it says how many songs went in, and how many were left out and why. A video opened from inside a playlist goes in by itself, with *Add the playlist* one press away.
+
 **iPod view.** The same room behind a click wheel. Menu: Now Playing, Cover Flow, Up Next, Add Songs, Settings, Room View.
 
 ## Motion
@@ -76,6 +78,8 @@ Say what happened, say what still works, and offer the way out.
 | Upload stopped | The upload was interrupted. |
 | File too big | That file is larger than 120 MB. |
 | Old or wrong link | That room has closed, or the link is wrong. |
+| Private or empty playlist | YouTube wouldn't open that playlist. It may be private or empty. |
+| A page that blocks other sites | YouTube and Spotify links can't open on this page. Your own files and the demo songs work. *Open the full site* |
 | Song removed | A message with *Undo*, and it stays in Recently removed |
 
 ## Writing

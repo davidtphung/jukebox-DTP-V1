@@ -10,7 +10,11 @@ function wav(seconds = 6) {
 }
 const errors: string[] = [];
 const watch = (p: Page) => { p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); };
-test.beforeEach(({ page }) => { errors.length = 0; watch(page); });
+test.beforeEach(async ({ page }) => {
+  errors.length = 0; watch(page);
+  // YouTube's thumbnails come from outside, and these tests shouldn't need a network.
+  await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>' }));
+});
 test.afterEach(() => expect(errors).toEqual([]));
 
 test('a host starts a room, a guest adds a file from a phone, and the two songs blend', async ({ page, browser }) => {

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { Config } from '../../shared/protocol.ts';
 import type { Track } from '../../shared/types.ts';
 import { MissingFile } from '../library/library.ts';
 import { library } from '../session.ts';
@@ -33,6 +34,14 @@ export function Composer({ add, files, tall, demo, busy }: { add(a: Added): Prom
     <input id="link" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="YouTube or Spotify link" placeholder={tall || innerWidth > 820 ? 'Paste a YouTube or Spotify link' : 'Paste a link'} value={text} onChange={(e) => set(e.target.value)} />
     {tall ? <>{mine}{demo && <button type="button" className="btn line chip" onClick={demo} disabled={busy}><Icon name="disc-3" size={17} /><span>Demo songs</span></button>}<span className="grow" />{button}</> : <>{mine}{button}</>}
   </form>;
+}
+
+/** Where the full site is, for copies of this page that live somewhere with other sites blocked. Set when such a copy is built. */
+const FULL = import.meta.env?.VITE_FULL_SITE as string | undefined;
+
+/** Said up front where links can't work, so nobody has to find out by trying. */
+export function Walled({ config }: { config: Config | null }) {
+  return config?.walled ? <div className="notice"><Icon name="info" /><span className="grow">YouTube and Spotify links can't open on this page. Your own files and the demo songs work.</span>{FULL && <a className="btn line" href={FULL} target="_blank" rel="noopener">Open the full site</a>}</div> : null;
 }
 
 export function Reading() {

@@ -6,7 +6,7 @@ import { passes, type RoomView } from '../room/client.ts';
 import { api, asGuest } from '../room/net.ts';
 import { library, Session } from '../session.ts';
 import { useStore } from '../store.ts';
-import { AddSheet, Composer, Reading, settle, type Added } from './AddSongs.tsx';
+import { AddSheet, Composer, Reading, settle, Walled, type Added } from './AddSongs.tsx';
 import { attempt, count, Credit, say, Sheet, State, ThemeButton, toast } from './bits.tsx';
 import { cap, hostOf, navigate, ordinal, useMe, useRoom, useRoomState } from './hooks.ts';
 import { Icon } from './icons.tsx';
@@ -117,7 +117,7 @@ function Open({ s, page, config }: { s: Session; page: string; config: Config | 
         <ThemeButton /><button className="btn line chip wide-only" onClick={() => open('invite')}><Icon name="user-plus" size={17} />Invite</button><button className="icon-btn phone-only" aria-label="People and pages" onClick={() => open('people')}><Icon name="users" /></button></div>}
       {/* YouTube's player has to stay on screen, in one piece, for as long as it plays. So it lives above every page. */}
       <div className="stage" ref={s.setStage} hidden={!video || !!trouble} />
-      {ipod ? <IPod s={s} leave={() => navigate(base)} add={() => open('add')} /> : <div className="body"><Notices s={s} />
+      {ipod ? <IPod s={s} leave={() => navigate(base)} add={() => open('add')} /> : <div className="body"><Walled config={config} /><Notices s={s} />
         {page === '/render' ? <Render s={s} /> : page === '/settings' ? <Settings s={s} config={config} letters={letters} setLetters={(v) => { localStorage.setItem('jukebox:letters', v ? '1' : '0'); setLetters(v); }} /> : <>
           <NowPlaying s={s} files={() => open('add')} demo={demo} />
           <div className="dock"><Composer add={add} files={() => open('add')} /></div>

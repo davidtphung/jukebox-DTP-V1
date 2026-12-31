@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { Config } from '../../shared/protocol.ts';
 import { createRoom, passes } from '../room/client.ts';
 import { REVIEW } from '../room/net.ts';
-import { library } from '../session.ts';
+import { config as load, library } from '../session.ts';
 import type { Added } from './AddSongs.tsx';
-import { AddSheet, Composer, MixSheet, Reading } from './AddSongs.tsx';
+import { AddSheet, Composer, MixSheet, Reading, Walled } from './AddSongs.tsx';
 import { Credit, DottedRecord, Sheet, ThemeButton, toast } from './bits.tsx';
 import { navigate } from './hooks.ts';
 import { Side } from './Side.tsx';
@@ -29,14 +30,15 @@ function JoinSheet({ close }: { close(): void }) {
 }
 
 export function Start() {
-  const [sheet, open] = useState<'join' | 'mix' | 'files' | null>(null), [busy, setBusy] = useState(false);
+  const [sheet, open] = useState<'join' | 'mix' | 'files' | null>(null), [busy, setBusy] = useState(false), [config, setConfig] = useState<Config | null>(null);
+  useEffect(() => { void load().then(setConfig); }, []);
   const add = async (a: Added | null, page?: string) => { setBusy(true); const ok = await openRoom(a, page); setBusy(false); return ok; };
   const drop = (e: React.DragEvent) => { e.preventDefault(); void library.readDrop(e.dataTransfer).then((r) => { if (r.tracks.length) void add({ tracks: r.tracks }); else toast('There were no songs in there.'); }); };
   return <div className="app" onDragOver={(e) => e.preventDefault()} onDrop={drop}><Side s={null} page="" />
     <main id="main" className="panel" tabIndex={-1}><div className="top"><a className="brand phone-only" href={HOME}>DTP SONICS</a><span className="grow" /><ThemeButton /></div>
       <div className="body hero"><DottedRecord /><h1>Everyone's music, one set</h1><p>Add a song to start a room. This device plays, everyone else adds from their phone.</p>
         <Composer tall busy={busy} add={add} files={() => open('files')} demo={() => void library.demoTracks().then((tracks) => add({ tracks }))} />
-        <div style={{ width: 'min(760px, 100%)', marginTop: 12 }}><Reading /></div>
+        <div style={{ width: 'min(760px, 100%)', marginTop: 12 }}><Walled config={config} /><Reading /></div>
         <div className="chips"><button className="btn line chip" onClick={() => open('join')}>Join a room</button><button className="btn line chip" onClick={() => open('mix')}>What can be mixed</button><button className="btn line chip" onClick={() => void add(null, '/ipod')}>iPod view</button></div>{REVIEW && <p className="small quiet" style={{ margin: '24px 0 0', maxWidth: 560 }}>Review copy. Everything runs in this browser, and your files stay on this device. Phones and Spotify need the full app.</p>}<div className="phone-only" style={{ marginTop: 20 }}><Credit /></div></div>
     </main>
     {sheet === 'join' && <JoinSheet close={() => open(null)} />}{sheet === 'mix' && <MixSheet close={() => open(null)} />}{sheet === 'files' && <AddSheet close={() => open(null)} add={add} host hostName="" />}
